@@ -17,11 +17,11 @@ import {
   Menu,
   X,
   Sparkles,
-  UserCheck,
   UserCog,
   MoreHorizontal,
   LifeBuoy,
   Package,
+  UsersRound,
 } from "lucide-react";
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -34,7 +34,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     { name: "Reservations", href: "/dashboard/reservations", icon: Calendar },
     { name: "Services", href: "/dashboard/services", icon: Sparkles },
     { name: "Products", href: "/dashboard/products", icon: Package },
-    { name: "Therapists", href: "/dashboard/therapists", icon: UserCheck },
+    { name: "Teams", href: "/dashboard/teams", icon: UsersRound },
     ...(canManageStaff ? [{ name: "Staff", href: "/dashboard/staff", icon: UserCog }] : []),
     ...(canManageTickets ? [{ name: "Support", href: "/dashboard/tickets", icon: LifeBuoy }] : []),
     { name: "Settings", href: "/dashboard/settings", icon: Settings },
@@ -43,9 +43,13 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="space-y-1">
       {navItems.map((item) => {
+        const isTeamsActive =
+          item.href === "/dashboard/teams" &&
+          (pathname.startsWith("/dashboard/teams") || pathname.startsWith("/dashboard/therapists"));
         const isActive =
           pathname === item.href ||
-          (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          (item.href !== "/dashboard" && pathname.startsWith(item.href)) ||
+          isTeamsActive;
         const Icon = item.icon;
         return (
           <Link
@@ -84,15 +88,18 @@ function BottomTabBar() {
 
   const moreItems = [
     { name: "Products", href: "/dashboard/products", icon: Package },
-    { name: "Therapists", href: "/dashboard/therapists", icon: UserCheck },
+    { name: "Teams", href: "/dashboard/teams", icon: UsersRound },
     ...(canManageStaff ? [{ name: "Staff", href: "/dashboard/staff", icon: UserCog }] : []),
     ...(canManageTickets ? [{ name: "Support", href: "/dashboard/tickets", icon: LifeBuoy }] : []),
     { name: "Settings", href: "/dashboard/settings", icon: Settings },
   ];
 
-  const isMoreActive = moreItems.some((item) =>
-    pathname === item.href || pathname.startsWith(item.href)
-  );
+  const isMoreActive = moreItems.some((item) => {
+    if (item.href === "/dashboard/teams") {
+      return pathname.startsWith("/dashboard/teams") || pathname.startsWith("/dashboard/therapists");
+    }
+    return pathname === item.href || pathname.startsWith(item.href);
+  });
 
   // Close menu on click outside or Escape
   useEffect(() => {
@@ -142,8 +149,13 @@ function BottomTabBar() {
             More Pages
           </div>
           {moreItems.map((item) => {
+            const isTeamsActive =
+              item.href === "/dashboard/teams" &&
+              (pathname.startsWith("/dashboard/teams") || pathname.startsWith("/dashboard/therapists"));
             const isActive =
-              pathname === item.href || pathname.startsWith(item.href);
+              pathname === item.href ||
+              pathname.startsWith(item.href) ||
+              isTeamsActive;
             const Icon = item.icon;
             return (
               <Link

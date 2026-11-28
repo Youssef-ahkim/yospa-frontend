@@ -6,13 +6,14 @@ import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
 import { apiFetch, ApiError } from "@/lib/api";
-import { Therapist } from "@/types";
+import { Therapist, Team } from "@/types";
 import { UserCheck, Edit3, Palette } from "lucide-react";
 
 interface TherapistFormSlideOverProps {
   open: boolean;
   onClose: () => void;
   therapist: Therapist | null;
+  defaultTeamId?: number | null;
   onSuccess: (savedTherapist: Therapist, isEdit: boolean) => void;
 }
 
@@ -27,28 +28,65 @@ const PRESET_COLORS = [
   "#E76F51",
 ];
 
+const ROLE_TAG_SUGGESTIONS = [
+  "Coiffeuse",
+  "Masseuse",
+  "Esthéticienne",
+  "Femme de ménage",
+  "Kessala",
+  "Accueil",
+];
+
 const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
 
 export function TherapistFormSlideOver({
   open,
   onClose,
   therapist,
+  defaultTeamId,
   onSuccess,
 }: TherapistFormSlideOverProps) {
   const toast = useToast();
   const isEdit = Boolean(therapist);
 
+  const [availableTeams, setAvailableTeams] = useState<Team[]>([]);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
     email: "",
     color: "#7455A4",
     notes: "",
+    team_id: "" as string | number,
+    role_tag: "",
     is_active: true,
   });
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Load available teams for dropdown selection
+  useEffect(() => {
+    if (!open) return;
+    let isCancelled = false;
+
+    async function fetchTeams() {
+      try {
+        const res = await apiFetch<Team[] | { data: Team[] }>("/teams?all=1");
+        if (!isCancelled) {
+          const list = Array.isArray(res) ? res : res.data || [];
+          setAvailableTeams(list);
+        }
+      } catch {
+        // Teams load failure will simply show empty options
+      }
+    }
+
+    fetchTeams();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [open]);
 
   // Sync state whenever slideover opens or therapist changes
   useEffect(() => {
@@ -62,6 +100,8 @@ export function TherapistFormSlideOver({
           email: therapist.email || "",
           color: therapist.color || "#7455A4",
           notes: therapist.notes || "",
+          team_id: therapist.team_id !== null && therapist.team_id !== undefined ? String(therapist.team_id) : "",
+          role_tag: therapist.role_tag || "",
           is_active: therapist.is_active ?? true,
         });
       } else {
@@ -71,11 +111,13 @@ export function TherapistFormSlideOver({
           email: "",
           color: "#7455A4",
           notes: "",
+          team_id: defaultTeamId !== null && defaultTeamId !== undefined ? String(defaultTeamId) : "",
+          role_tag: "",
           is_active: true,
         });
       }
     }
-  }, [open, therapist]);
+  }, [open, therapist, defaultTeamId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,6 +141,10 @@ export function TherapistFormSlideOver({
       errors.notes = ["Notes must not exceed 2000 characters."];
     }
 
+    if (formData.role_tag && formData.role_tag.trim().length > 80) {
+      errors.role_tag = ["Role tag must not exceed 80 characters."];
+    }
+
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       toast.error("Please review the highlighted form errors.");
@@ -114,6 +160,8 @@ export function TherapistFormSlideOver({
         email: formData.email.trim() || null,
         color: trimmedColor.toUpperCase(),
         notes: formData.notes.trim() || null,
+        team_id: formData.team_id !== "" ? Number(formData.team_id) : null,
+        role_tag: formData.role_tag.trim() || null,
         is_active: formData.is_active,
       };
 
@@ -134,7 +182,7 @@ export function TherapistFormSlideOver({
     } catch (err: unknown) {
       if (err instanceof ApiError && err.errors) {
         setFieldErrors(err.errors);
-        const knownFields = ["name", "phone", "email", "color", "notes", "is_active"];
+        const knownFields = ["name", "phone", "email", "color", "notes", "team_id", "role_tag", "is_active"];
         const nonFieldKeys = Object.keys(err.errors).filter((k) => !knownFields.includes(k));
         if (nonFieldKeys.length > 0) {
           toast.error(err.errors[nonFieldKeys[0]][0] || err.message);
@@ -163,7 +211,7 @@ export function TherapistFormSlideOver({
       title={isEdit ? "Edit Therapist" : "New Therapist"}
       description={
         isEdit
-          ? `Update details and calendar color for ${therapist?.name}`
+          ? `Update details, department, and role for ${therapist?.name}`
           : "Add a new massage therapist or practitioner to your team"
       }
       icon={
@@ -211,6 +259,51 @@ export function TherapistFormSlideOver({
             className={inputClass("name")}
             autoFocus
           />
+        </FormField>
+
+        {/* Team / Department Assignment */}
+        <FormField label="Department / Team" error={fieldErrors.team_id?.[0]}>
+          <select
+            value={formData.team_id}
+            onChange={(e) => setFormData((prev) => ({ ...prev, team_id: e.target.value }))}
+            className={inputClass("team_id")}
+          >
+            <option value="">No Team (Unassigned)</option>
+            {availableTeams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name} {!t.is_active ? "(Inactive)" : ""}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-[#7A6F86] mt-1">
+            Group this therapist under a department hub for organized scheduling.
+          </p>
+        </FormField>
+
+        {/* Role / Specialty Tag */}
+        <FormField label="Role / Specialty Tag" error={fieldErrors.role_tag?.[0]}>
+          <input
+            type="text"
+            maxLength={80}
+            value={formData.role_tag}
+            onChange={(e) => setFormData((prev) => ({ ...prev, role_tag: e.target.value }))}
+            placeholder="e.g. Masseuse, Coiffeuse, Esthéticienne"
+            className={inputClass("role_tag")}
+          />
+          {/* Quick suggestions */}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className="text-[11px] text-[#7A6F86] self-center mr-1">Suggestions:</span>
+            {ROLE_TAG_SUGGESTIONS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setFormData((prev) => ({ ...prev, role_tag: tag }))}
+                className="px-2 py-0.5 text-xs bg-[#FAF8FC] hover:bg-[#F0EAF7] text-[#7455A4] border border-[#EAE4F2] hover:border-[#C9B8E2] rounded-lg transition-colors cursor-pointer"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
         </FormField>
 
         {/* Contact Info: Phone & Email */}

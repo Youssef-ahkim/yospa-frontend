@@ -27,6 +27,24 @@ export interface Staff {
   updated_at?: string;
 }
 
+export type TeamColor = "violet" | "emerald" | "amber" | "rose" | "sky" | "slate";
+
+export interface Team {
+  id: number;
+  spa_id?: number;
+  name: string;
+  slug?: string | null;
+  description?: string | null;
+  color: TeamColor;
+  is_active: boolean;
+  sort_order: number;
+  therapists_count?: number;
+  active_therapists_count?: number;
+  therapists?: Therapist[];
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface Therapist {
   id: number;
   spa_id?: number;
@@ -37,6 +55,9 @@ export interface Therapist {
   notes?: string | null;
   is_active?: boolean;
   user_id?: number | null;
+  team_id?: number | null;
+  role_tag?: string | null;
+  team?: Pick<Team, "id" | "name" | "color"> | null;
   created_at?: string;
   updated_at?: string;
 }

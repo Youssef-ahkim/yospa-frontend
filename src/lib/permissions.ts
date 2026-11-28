@@ -21,6 +21,10 @@ export function canManageTherapists(role?: Role | null): boolean {
   return role === "owner" || role === "admin";
 }
 
+export function canManageTeams(role?: Role | null): boolean {
+  return role === "owner" || role === "admin";
+}
+
 export function canManageStaff(role?: Role | null): boolean {
   return role === "owner" || role === "admin";
 }
@@ -186,6 +190,7 @@ export function usePermissions() {
     canManageServices: canManageServices(role),
     canManageProducts: canManageProducts(role),
     canManageTherapists: canManageTherapists(role),
+    canManageTeams: canManageTeams(role),
     canManageStaff: canManageStaff(role),
     canDelete: canDelete(role),
     canSeeRevenue: canSeeRevenue(role),

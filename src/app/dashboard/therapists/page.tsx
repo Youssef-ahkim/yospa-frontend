@@ -2,11 +2,13 @@
 
 import { useEffect, useState, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import Link from "next/link";
 import { apiFetch, ApiError } from "@/lib/api";
-import { Therapist } from "@/types";
+import { Therapist, Team } from "@/types";
 import { usePermissions } from "@/lib/permissions";
 import { useToast } from "@/context/ToastContext";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
+import { TeamBadge } from "@/components/teams/TeamBadge";
 import { TherapistFormSlideOver } from "@/components/therapists/TherapistFormSlideOver";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Pagination } from "@/components/ui/Pagination";
@@ -24,6 +26,8 @@ import {
   Trash2,
   Power,
   FileText,
+  UsersRound,
+  Tag,
 } from "lucide-react";
 
 export default function TherapistsPage() {
@@ -52,6 +56,28 @@ function TherapistsContent() {
   const perPage = Number(searchParams.get("per_page")) || 25;
   const searchParam = searchParams.get("search") || "";
   const showInactive = searchParams.get("all") === "1";
+  const teamParam = searchParams.get("team_id") || "";
+
+  // Available teams for filtering
+  const [teams, setTeams] = useState<Team[]>([]);
+  useEffect(() => {
+    let isCancelled = false;
+    async function loadTeams() {
+      try {
+        const res = await apiFetch<Team[] | { data: Team[] }>("/teams?all=1");
+        if (!isCancelled) {
+          const list = Array.isArray(res) ? res : res.data || [];
+          setTeams(list);
+        }
+      } catch {
+        // ignore filter fetch error
+      }
+    }
+    loadTeams();
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   // Local state for search input to allow smooth typing before URL update
   const [searchInput, setSearchInput] = useState(searchParam);
@@ -76,6 +102,9 @@ function TherapistsContent() {
     [router, pathname, searchParams]
   );
 
+  const isUnassignedFilter = teamParam === "unassigned";
+  const teamIdFilter = teamParam && !isUnassignedFilter ? Number(teamParam) : undefined;
+
   // Paginated list hook
   const {
     items: therapists,
@@ -96,6 +125,8 @@ function TherapistsContent() {
     search: searchParam,
     filters: {
       all: showInactive ? 1 : undefined,
+      team_id: teamIdFilter,
+      unassigned: isUnassignedFilter ? 1 : undefined,
     },
     sort: "name",
     direction: "asc",
@@ -236,7 +267,16 @@ function TherapistsContent() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">Therapists</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">Therapists</h1>
+            <Link
+              href="/dashboard/teams"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7455A4] hover:text-[#5E4387] bg-[#F0EAF7] hover:bg-[#E4D8F0] px-2.5 py-1 rounded-lg transition-colors border border-[#C9B8E2]/40"
+            >
+              <UsersRound className="w-3.5 h-3.5" />
+              <span>Teams Hub</span>
+            </Link>
+          </div>
           <p className="text-sm text-[#7A6F86] mt-0.5">
             Manage your massage therapists, specialists, and assignment colors
           </p>
@@ -245,7 +285,7 @@ function TherapistsContent() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white font-semibold text-sm rounded-xl shadow-xs transition-all duration-200 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white font-semibold text-sm rounded-xl shadow-xs transition-all duration-200 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>New therapist</span>
@@ -254,13 +294,13 @@ function TherapistsContent() {
       </div>
 
       {/* Search and Show Inactive Toggle */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-wrap">
         {/* Search Bar */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 min-w-[260px] max-w-md">
           <Search className="w-4 h-4 text-[#7A6F86] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search therapists by name, phone, email..."
+            placeholder="Search therapists by name, role, phone, email..."
             value={searchInput}
             onChange={(e) => {
               const val = e.target.value;
@@ -284,16 +324,36 @@ function TherapistsContent() {
           )}
         </div>
 
-        {/* Show Inactive Toggle */}
-        <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#7A6F86] hover:text-[#33283D] cursor-pointer select-none px-3.5 py-2.5 bg-white border border-[#EAE4F2] rounded-xl shadow-xs self-start sm:self-auto transition-colors">
-          <input
-            type="checkbox"
-            checked={showInactive}
-            onChange={(e) => updateQuery({ all: e.target.checked ? 1 : null, page: 1 })}
-            className="w-4 h-4 rounded border-[#C9B8E2] text-[#7455A4] focus:ring-[#7455A4] cursor-pointer"
-          />
-          <span>Show inactive</span>
-        </label>
+        {/* Filter Controls: Department Selector & Show Inactive */}
+        <div className="flex items-center gap-3 flex-wrap self-start sm:self-auto">
+          {/* Department Filter */}
+          <div className="flex items-center gap-2">
+            <select
+              value={teamParam}
+              onChange={(e) => updateQuery({ team_id: e.target.value || null, page: 1 })}
+              className="px-3 py-2.5 text-xs font-medium border border-[#EAE4F2] rounded-xl bg-white text-[#33283D] focus:outline-none focus:ring-2 focus:ring-[#7455A4] shadow-xs cursor-pointer hover:border-[#C9B8E2] transition-colors"
+            >
+              <option value="">All Teams / Departments</option>
+              <option value="unassigned">Unassigned Only</option>
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Show Inactive Toggle */}
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#7A6F86] hover:text-[#33283D] cursor-pointer select-none px-3.5 py-2.5 bg-white border border-[#EAE4F2] rounded-xl shadow-xs transition-colors">
+            <input
+              type="checkbox"
+              checked={showInactive}
+              onChange={(e) => updateQuery({ all: e.target.checked ? 1 : null, page: 1 })}
+              className="w-4 h-4 rounded border-[#C9B8E2] text-[#7455A4] focus:ring-[#7455A4] cursor-pointer"
+            />
+            <span>Show inactive</span>
+          </label>
+        </div>
       </div>
 
       {/* Global Error Banner */}
@@ -383,6 +443,7 @@ function TherapistsContent() {
               <thead className="bg-[#FAF8FC]">
                 <tr className="text-[11px] font-semibold text-[#7A6F86] uppercase tracking-wider">
                   <th className="px-6 py-3.5">Therapist</th>
+                  <th className="px-6 py-3.5">Department & Role</th>
                   <th className="px-6 py-3.5">Contact</th>
                   <th className="px-6 py-3.5">Color Tag</th>
                   <th className="px-6 py-3.5">Status</th>
@@ -432,6 +493,25 @@ function TherapistsContent() {
                               </p>
                             )}
                           </div>
+                        </div>
+                      </td>
+
+                      {/* Department & Role */}
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="space-y-1">
+                          {therapist.team ? (
+                            <TeamBadge name={therapist.team.name} color={therapist.team.color} size="sm" />
+                          ) : (
+                            <span className="text-[11px] text-[#7A6F86] bg-[#FAF8FC] px-2 py-0.5 rounded-md border border-[#EAE4F2] font-medium">
+                              Unassigned
+                            </span>
+                          )}
+                          {therapist.role_tag && (
+                            <div className="flex items-center gap-1 text-[11px] font-medium text-[#7455A4]">
+                              <Tag className="w-2.5 h-2.5 text-[#9275BC]" />
+                              <span>{therapist.role_tag}</span>
+                            </div>
+                          )}
                         </div>
                       </td>
 
@@ -575,6 +655,22 @@ function TherapistsContent() {
                             </span>
                           ) : (
                             <span className="text-[#7A6F86]/50 italic">No phone</span>
+                          )}
+                        </div>
+                        {/* Mobile Team & Role tag */}
+                        <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                          {therapist.team ? (
+                            <TeamBadge name={therapist.team.name} color={therapist.team.color} size="sm" />
+                          ) : (
+                            <span className="text-[10px] text-[#7A6F86] bg-[#FAF8FC] px-1.5 py-0.5 rounded border border-[#EAE4F2]">
+                              Unassigned
+                            </span>
+                          )}
+                          {therapist.role_tag && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#7455A4] bg-[#F0EAF7] px-1.5 py-0.5 rounded">
+                              <Tag className="w-2.5 h-2.5" />
+                              {therapist.role_tag}
+                            </span>
                           )}
                         </div>
                       </div>
