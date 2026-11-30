@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { apiFetch, ApiError } from "@/lib/api";
 import { generateSecurePassword } from "@/lib/password";
 import {
@@ -64,6 +65,7 @@ export function CreateSpaSlideOver({
   onSuccess,
 }: CreateSpaSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -134,10 +136,10 @@ export function CreateSpaSlideOver({
     try {
       await navigator.clipboard.writeText(createdCredentials.password);
       setCopied(true);
-      toast.success("Password copied to clipboard.");
+      toast.success(t("common.success"));
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast.error("Failed to copy password to clipboard.");
+      toast.error(t("common.error"));
     }
   };
 
@@ -155,21 +157,21 @@ export function CreateSpaSlideOver({
     // Client-side pre-validations
     const errors: Record<string, string[]> = {};
     if (!name.trim()) {
-      errors.name = ["Spa name is required."];
+      errors.name = [t("common.required")];
     }
     if (slug.trim() && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.trim())) {
       errors.slug = ["Slug must contain only lowercase letters, numbers, and hyphens."];
     }
     if (!ownerName.trim()) {
-      errors.owner_name = ["Owner name is required."];
+      errors.owner_name = [t("common.required")];
     }
     if (!ownerEmail.trim()) {
-      errors.owner_email = ["Owner email is required."];
+      errors.owner_email = [t("common.required")];
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail.trim())) {
       errors.owner_email = ["Please enter a valid email address."];
     }
     if (!ownerPassword.trim()) {
-      errors.owner_password = ["Password is required."];
+      errors.owner_password = [t("common.required")];
     } else if (ownerPassword.length < 8) {
       errors.owner_password = ["Password must be at least 8 characters."];
     }
@@ -205,7 +207,7 @@ export function CreateSpaSlideOver({
         password: passwordToSave,
       });
 
-      toast.success(res.message || "Spa created successfully.");
+      toast.success(res.message || t("common.success"));
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         if (err.status === 422 && err.errors) {
@@ -215,10 +217,10 @@ export function CreateSpaSlideOver({
             toast.error(err.errors[firstErrKey][0]);
           }
         } else {
-          toast.error(err.message || "Failed to create spa.");
+          toast.error(err.message || t("common.error"));
         }
       } else {
-        toast.error("Failed to create spa. Please check your connection.");
+        toast.error(t("common.error"));
       }
     } finally {
       setIsSubmitting(false);
@@ -233,7 +235,7 @@ export function CreateSpaSlideOver({
         onClose={() => {
           toast.error("Please confirm you have saved the password by clicking \"I've saved it\".");
         }}
-        title="Spa Created Successfully"
+        title={t("platform.newSpa")}
         description="Save the owner credentials. The password is only displayed once."
         icon={
           <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -248,7 +250,7 @@ export function CreateSpaSlideOver({
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#7455A4] hover:bg-[#63478e] shadow-sm transition-all cursor-pointer min-h-[40px] flex items-center justify-center gap-1.5"
             >
               <Check size={14} />
-              I&apos;ve saved it
+              {t("common.confirm")}
             </button>
           </div>
         }
@@ -265,7 +267,7 @@ export function CreateSpaSlideOver({
           {/* Spa Details */}
           <div className="bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl p-4 space-y-3 text-xs">
             <div className="flex items-center justify-between pb-2 border-b border-[#EAE4F2]/60">
-              <span className="text-[#7A6F86]">Spa Name</span>
+              <span className="text-[#7A6F86]">{t("platform.spaName")}</span>
               <span className="font-semibold text-[#1A1626]">{createdCredentials.spaName}</span>
             </div>
             <div className="flex items-center justify-between pb-2 border-b border-[#EAE4F2]/60">
@@ -273,11 +275,11 @@ export function CreateSpaSlideOver({
               <span className="font-mono text-[#7455A4]">/{createdCredentials.spaSlug}</span>
             </div>
             <div className="flex items-center justify-between pb-2 border-b border-[#EAE4F2]/60">
-              <span className="text-[#7A6F86]">Initial Owner</span>
+              <span className="text-[#7A6F86]">{t("auth.name")}</span>
               <span className="font-semibold text-[#1A1626]">{createdCredentials.ownerName}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#7A6F86]">Owner Email</span>
+              <span className="text-[#7A6F86]">{t("platform.ownerEmail")}</span>
               <span className="text-[#1A1626] font-mono">{createdCredentials.ownerEmail}</span>
             </div>
           </div>
@@ -285,7 +287,7 @@ export function CreateSpaSlideOver({
           {/* Password Box */}
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-[#33283D]">
-              Generated Password
+              {t("auth.password")}
             </label>
             <div className="flex items-center gap-2">
               <div className="flex-1 px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl font-mono text-sm tracking-wider text-[#1A1626] select-all break-all">
@@ -315,8 +317,8 @@ export function CreateSpaSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title="Create New Spa"
-      description="Provision a new tenant spa and assign its initial owner account."
+      title={t("platform.newSpa")}
+      description={t("platform.createSpaTitle")}
       icon={
         <div className="w-8 h-8 rounded-lg bg-purple-50 text-[#7455A4] flex items-center justify-center">
           <Building2 size={18} />
@@ -330,7 +332,7 @@ export function CreateSpaSlideOver({
             disabled={isSubmitting}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-[#6E627C] hover:bg-gray-100 transition-colors cursor-pointer min-h-[40px]"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -341,12 +343,12 @@ export function CreateSpaSlideOver({
             {isSubmitting ? (
               <>
                 <Spinner className="w-3.5 h-3.5 text-white" />
-                <span>Provisioning...</span>
+                <span>{t("common.saving")}</span>
               </>
             ) : (
               <>
                 <Sparkles size={14} />
-                <span>Create Spa</span>
+                <span>{t("platform.newSpa")}</span>
               </>
             )}
           </button>
@@ -357,12 +359,12 @@ export function CreateSpaSlideOver({
         {/* Spa Details Section */}
         <div className="pb-1">
           <h3 className="text-xs font-bold text-[#7455A4] uppercase tracking-wider">
-            1. Spa Information
+            1. {t("platform.spas")}
           </h3>
         </div>
 
         <FormField
-          label="Spa Name"
+          label={t("platform.spaName")}
           error={fieldErrors.name?.[0]}
           required
         >
@@ -397,7 +399,7 @@ export function CreateSpaSlideOver({
         {/* Owner Details Section */}
         <div className="pt-3 pb-1 border-t border-[#FAF8FC]">
           <h3 className="text-xs font-bold text-[#7455A4] uppercase tracking-wider">
-            2. Initial Owner Account
+            2. {t("staff.roles.owner")}
           </h3>
           <p className="text-[11px] text-[#7A6F86] mt-0.5">
             This account will be assigned the Owner role for this spa.
@@ -405,7 +407,7 @@ export function CreateSpaSlideOver({
         </div>
 
         <FormField
-          label="Owner Full Name"
+          label={t("auth.name")}
           error={fieldErrors.owner_name?.[0]}
           required
         >
@@ -420,7 +422,7 @@ export function CreateSpaSlideOver({
         </FormField>
 
         <FormField
-          label="Owner Email Address"
+          label={t("platform.ownerEmail")}
           error={fieldErrors.owner_email?.[0]}
           required
         >
@@ -438,7 +440,7 @@ export function CreateSpaSlideOver({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="block text-xs font-medium text-[#33283D]">
-              Owner Password <span className="text-red-500">*</span>
+              {t("auth.password")} <span className="text-red-500">*</span>
             </label>
             <button
               type="button"

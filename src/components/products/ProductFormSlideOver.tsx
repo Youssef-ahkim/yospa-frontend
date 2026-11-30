@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { apiFetch, ApiError } from "@/lib/api";
 import { Product } from "@/types";
 import { Edit3, Plus } from "lucide-react";
@@ -23,6 +24,7 @@ export function ProductFormSlideOver({
   onSuccess,
 }: ProductFormSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
   const isEdit = Boolean(product);
 
   const [formData, setFormData] = useState({
@@ -75,9 +77,9 @@ export function ProductFormSlideOver({
     const errors: Record<string, string[]> = {};
     const trimmedName = formData.name.trim();
     if (!trimmedName) {
-      errors.name = ["Product name is required."];
+      errors.name = [t("common.required")];
     } else if (trimmedName.length > 255) {
-      errors.name = ["Product name must not exceed 255 characters."];
+      errors.name = ["Name must not exceed 255 characters."];
     }
 
     if (formData.unit && formData.unit.trim().length > 30) {
@@ -129,14 +131,14 @@ export function ProductFormSlideOver({
             body: JSON.stringify(payload),
           }
         );
-        toast.success(res.message || "Product updated successfully.");
+        toast.success(res.message || t("common.success"));
         onSuccess(res.product, true);
       } else {
         const res = await apiFetch<{ message: string; product: Product }>("/products", {
           method: "POST",
           body: JSON.stringify(payload),
         });
-        toast.success(res.message || "Product created successfully.");
+        toast.success(res.message || t("common.success"));
         onSuccess(res.product, false);
       }
       onClose();
@@ -146,10 +148,10 @@ export function ProductFormSlideOver({
         if (data?.errors) {
           setFieldErrors(data.errors);
         } else {
-          toast.error(err.message || "Validation failed.");
+          toast.error(err.message || t("common.error"));
         }
       } else {
-        toast.error(err instanceof Error ? err.message : "An error occurred.");
+        toast.error(err instanceof Error ? err.message : t("common.error"));
       }
     } finally {
       setIsSubmitting(false);
@@ -167,11 +169,11 @@ export function ProductFormSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={isEdit ? "Edit Product" : "New Product"}
+      title={isEdit ? t("products.editProduct") : t("products.newProduct")}
       description={
         isEdit
-          ? "Update product inventory, price, and threshold"
-          : "Add a new consumable or retail product to your catalog"
+          ? t("products.editSubtitle")
+          : t("products.newSubtitle")
       }
       icon={
         isEdit ? (
@@ -188,7 +190,7 @@ export function ProductFormSlideOver({
             disabled={isSubmitting}
             className="flex-1 py-2.5 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer disabled:opacity-60"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -197,13 +199,13 @@ export function ProductFormSlideOver({
             className="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
             {isSubmitting && <Spinner className="w-4 h-4" />}
-            <span>{isSubmitting ? "Saving..." : isEdit ? "Save Changes" : "Create Product"}</span>
+            <span>{isSubmitting ? t("common.saving") : isEdit ? t("products.saveChanges") : t("products.createProduct")}</span>
           </button>
         </div>
       }
     >
       <form id="product-form" onSubmit={handleSubmit} className="space-y-5">
-        <FormField label="Product Name" required error={fieldErrors.name?.[0]}>
+        <FormField label={t("products.productName")} required error={fieldErrors.name?.[0]}>
           <input
             type="text"
             required
@@ -211,23 +213,23 @@ export function ProductFormSlideOver({
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             className={inputClass("name")}
-            placeholder="e.g. Argan Massage Oil (500ml)"
+            placeholder={t("products.productPlaceholder")}
           />
         </FormField>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="Unit of Measure" error={fieldErrors.unit?.[0]}>
+          <FormField label={t("products.unit")} error={fieldErrors.unit?.[0]}>
             <input
               type="text"
               maxLength={30}
               value={formData.unit}
               onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
               className={inputClass("unit")}
-              placeholder="e.g. unit, ml, g, bottle"
+              placeholder={t("products.unitPlaceholder")}
             />
           </FormField>
 
-          <FormField label="Unit Price (MAD)" required error={fieldErrors.price?.[0]}>
+          <FormField label={`${t("products.price")} (MAD)`} required error={fieldErrors.price?.[0]}>
             <input
               type="number"
               required
@@ -242,7 +244,7 @@ export function ProductFormSlideOver({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="Current Stock" required error={fieldErrors.stock_quantity?.[0]}>
+          <FormField label={t("products.stockQuantity")} required error={fieldErrors.stock_quantity?.[0]}>
             <input
               type="number"
               required
@@ -255,7 +257,7 @@ export function ProductFormSlideOver({
             />
           </FormField>
 
-          <FormField label="Low Stock Alert" required error={fieldErrors.low_stock_threshold?.[0]}>
+          <FormField label={t("products.lowStockThreshold")} required error={fieldErrors.low_stock_threshold?.[0]}>
             <input
               type="number"
               required
@@ -269,14 +271,14 @@ export function ProductFormSlideOver({
           </FormField>
         </div>
 
-        <FormField label="Description" error={fieldErrors.description?.[0]}>
+        <FormField label={t("common.description")} error={fieldErrors.description?.[0]}>
           <textarea
             rows={3}
             maxLength={2000}
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             className="w-full px-3.5 py-2.5 border border-[#EAE4F2] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7455A4] focus:border-[#7455A4] hover:border-[#C9B8E2] bg-white text-[#33283D] placeholder-[#7A6F86]/60 transition-colors resize-none"
-            placeholder="Usage instructions, ingredients, notes..."
+            placeholder={t("products.descPlaceholder")}
           />
         </FormField>
 
@@ -290,10 +292,10 @@ export function ProductFormSlideOver({
             />
             <div>
               <span className="text-sm font-semibold text-[#33283D] block">
-                Active Product
+                {t("products.activeProduct")}
               </span>
               <span className="text-xs text-[#7A6F86] block">
-                Active products are selectable during reservations.
+                {t("products.activeProductDesc")}
               </span>
             </div>
           </label>
@@ -302,4 +304,3 @@ export function ProductFormSlideOver({
     </SlideOver>
   );
 }
-

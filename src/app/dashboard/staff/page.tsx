@@ -8,6 +8,7 @@ import { Staff, Role } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { usePermissions } from "@/lib/permissions";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { StaffFormSlideOver } from "@/components/staff/StaffFormSlideOver";
 import { Pagination } from "@/components/ui/Pagination";
@@ -31,11 +32,13 @@ import {
 } from "lucide-react";
 
 function RoleBadge({ role }: { role: Role }) {
+  const { t } = useLocale();
+
   if (role === "owner") {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F0EAF7] text-[#7455A4] border border-[#C9B8E2]">
         <Crown className="w-3 h-3 text-[#7455A4]" />
-        <span>Owner</span>
+        <span>{t("staff.roles.owner")}</span>
       </span>
     );
   }
@@ -44,7 +47,7 @@ function RoleBadge({ role }: { role: Role }) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
         <Shield className="w-3 h-3 text-sky-600" />
-        <span>Admin</span>
+        <span>{t("staff.roles.admin")}</span>
       </span>
     );
   }
@@ -52,7 +55,7 @@ function RoleBadge({ role }: { role: Role }) {
   return (
     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#91A68D]/15 text-[#91A68D] border border-[#91A68D]/30">
       <UserIcon className="w-3 h-3 text-[#91A68D]" />
-      <span>Staff</span>
+      <span>{t("staff.roles.staff")}</span>
     </span>
   );
 }
@@ -78,6 +81,7 @@ function StaffContent() {
   const searchParams = useSearchParams();
   const { user, isLoading: isAuthLoading } = useAuth();
   const { canManageStaff, canEditAccount } = usePermissions();
+  const { t } = useLocale();
 
   // Read URL query parameters
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
@@ -160,7 +164,7 @@ function StaffContent() {
   const handleToggleActive = async (member: Staff) => {
     const permission = canEditAccount(member);
     if (!permission.canDeactivate) {
-      toast.error(permission.reason || "You cannot deactivate this account.");
+      toast.error(permission.reason || t("common.error"));
       return;
     }
 
@@ -178,12 +182,11 @@ function StaffContent() {
       );
 
       toast.success(
-        response.message ||
-          `Account for "${member.name}" is now ${nextStatus ? "active" : "deactivated"}.`
+        response.message || t("common.success")
       );
       refresh();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to update account status.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setInFlightIds((prev) => {
         const next = { ...prev };
@@ -198,7 +201,7 @@ function StaffContent() {
     return (
       <div className="flex flex-col items-center justify-center py-24">
         <Spinner className="w-8 h-8 text-[#7455A4]" />
-        <span className="text-xs text-[#7A6F86] mt-2 font-medium">Checking permissions...</span>
+        <span className="text-xs text-[#7A6F86] mt-2 font-medium">{t("common.loading")}</span>
       </div>
     );
   }
@@ -211,9 +214,9 @@ function StaffContent() {
           <ShieldAlert className="w-7 h-7" />
         </div>
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-[#33283D]">Access Restricted</h2>
+          <h2 className="text-xl font-bold text-[#33283D]">{t("staff.accessRestricted")}</h2>
           <p className="text-xs text-[#7A6F86] leading-relaxed">
-            You do not have permission to view or manage staff accounts. This section is restricted to owners and administrators.
+            {t("staff.accessRestrictedDesc")}
           </p>
         </div>
         <div className="pt-2">
@@ -222,7 +225,7 @@ function StaffContent() {
             className="inline-flex items-center gap-2 px-4 py-2 bg-[#7455A4] hover:bg-[#5E4387] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Overview</span>
+            <span>{t("staff.returnOverview")}</span>
           </Link>
         </div>
       </div>
@@ -234,9 +237,9 @@ function StaffContent() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">Staff Management</h1>
+          <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">{t("staff.title")}</h1>
           <p className="text-sm text-[#7A6F86] mt-0.5">
-            Manage your team accounts, access roles, and login credentials
+            {t("staff.subtitle")}
           </p>
         </div>
         <button
@@ -245,7 +248,7 @@ function StaffContent() {
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white font-semibold text-sm rounded-xl shadow-xs transition-all duration-200 cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
-          <span>New staff account</span>
+          <span>{t("staff.newStaff")}</span>
         </button>
       </div>
 
@@ -256,7 +259,7 @@ function StaffContent() {
           <Search className="w-4 h-4 text-[#7A6F86] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search staff by name, email, or role..."
+            placeholder={t("staff.searchPlaceholder")}
             value={searchInput}
             onChange={(e) => {
               const val = e.target.value;
@@ -288,7 +291,7 @@ function StaffContent() {
             onChange={(e) => updateQuery({ all: e.target.checked ? 1 : null, page: 1 })}
             className="w-4 h-4 rounded border-[#C9B8E2] text-[#7455A4] focus:ring-[#7455A4] cursor-pointer"
           />
-          <span>Show inactive</span>
+          <span>{t("therapists.showInactive")}</span>
         </label>
       </div>
 
@@ -297,7 +300,7 @@ function StaffContent() {
         <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 shadow-xs">
           <AlertCircle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-sm font-semibold">Failed to load staff accounts</p>
+            <p className="text-sm font-semibold">{t("common.error")}</p>
             <p className="text-xs text-red-600 mt-0.5">{error}</p>
           </div>
           <button
@@ -306,7 +309,7 @@ function StaffContent() {
             className="inline-flex items-center gap-1 text-xs font-bold text-red-700 hover:text-red-900 bg-red-100/80 hover:bg-red-200/80 px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex-shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Retry</span>
+            <span>{t("common.retry")}</span>
           </button>
         </div>
       )}
@@ -338,13 +341,13 @@ function StaffContent() {
           <div className="max-w-sm mx-auto space-y-1">
             <h3 className="text-base font-bold text-[#33283D]">
               {searchParam
-                ? "No staff members match your search"
-                : "No staff accounts found"}
+                ? t("common.noResults")
+                : t("staff.emptyTitle")}
             </h3>
             <p className="text-xs text-[#7A6F86]">
               {searchParam
-                ? "Try clearing your search query or enabling inactive accounts."
-                : "Add your team members to grant them access to reservations and client records."}
+                ? t("common.noResults")
+                : t("staff.emptyDesc")}
             </p>
           </div>
           {!searchParam ? (
@@ -354,7 +357,7 @@ function StaffContent() {
               className="inline-flex items-center gap-2 px-4 py-2 bg-[#7455A4] hover:bg-[#5E4387] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span>New staff account</span>
+              <span>{t("staff.newStaff")}</span>
             </button>
           ) : (
             <button
@@ -365,7 +368,7 @@ function StaffContent() {
               }}
               className="text-xs font-semibold text-[#7455A4] hover:underline cursor-pointer"
             >
-              Reset search
+              {t("staff.resetSearch")}
             </button>
           )}
         </div>
@@ -376,11 +379,11 @@ function StaffContent() {
             <table className="min-w-full divide-y divide-[#EAE4F2] text-left text-xs">
               <thead className="bg-[#FAF8FC]">
                 <tr className="text-[11px] font-semibold text-[#7A6F86] uppercase tracking-wider">
-                  <th className="px-6 py-3.5">Member</th>
-                  <th className="px-6 py-3.5">Email</th>
-                  <th className="px-6 py-3.5">Role</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-6 py-3.5">{t("auth.name")}</th>
+                  <th className="px-6 py-3.5">{t("common.email")}</th>
+                  <th className="px-6 py-3.5">{t("auth.role")}</th>
+                  <th className="px-6 py-3.5">{t("common.status")}</th>
+                  <th className="px-6 py-3.5 text-right">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#FAF8FC] bg-white">
@@ -417,7 +420,7 @@ function StaffContent() {
                               </span>
                               {isSelf && (
                                 <span className="text-[10px] font-bold text-[#7455A4] bg-[#F0EAF7] px-1.5 py-0.2 rounded-md">
-                                  You
+                                  {t("common.active")}
                                 </span>
                               )}
                             </div>
@@ -452,7 +455,7 @@ function StaffContent() {
                               isActive ? "bg-[#91A68D]" : "bg-gray-400"
                             }`}
                           />
-                          <span>{isActive ? "Active" : "Inactive"}</span>
+                          <span>{isActive ? t("common.active") : t("common.inactive")}</span>
                         </span>
                       </td>
 
@@ -474,8 +477,8 @@ function StaffContent() {
                               !editPermission.canDeactivate
                                 ? editPermission.reason || "Action disabled"
                                 : isActive
-                                ? "Deactivate account"
-                                : "Activate account"
+                                ? t("common.deactivate")
+                                : t("common.activate")
                             }
                             className={`p-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                               isActive
@@ -491,13 +494,7 @@ function StaffContent() {
                             type="button"
                             disabled={isInFlight || !editPermission.canEdit}
                             onClick={() => handleOpenEdit(member)}
-                            title={
-                              !editPermission.canEdit
-                                ? editPermission.reason || "Action disabled"
-                                : isSelf
-                                ? "Edit profile details"
-                                : "Edit account details"
-                            }
+                            title={t("common.edit")}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             {editPermission.canEdit ? (
@@ -505,7 +502,7 @@ function StaffContent() {
                             ) : (
                               <Lock className="w-3 h-3 text-[#7A6F86]" />
                             )}
-                            <span>Edit</span>
+                            <span>{t("common.edit")}</span>
                           </button>
                         </div>
                       </td>
@@ -548,7 +545,7 @@ function StaffContent() {
                           </h4>
                           {isSelf && (
                             <span className="text-[10px] font-bold text-[#7455A4] bg-[#F0EAF7] px-1 py-0.2 rounded-md">
-                              You
+                              {t("common.active")}
                             </span>
                           )}
                         </div>
@@ -572,7 +569,7 @@ function StaffContent() {
                           isActive ? "bg-[#91A68D]" : "bg-gray-400"
                         }`}
                       />
-                      <span>{isActive ? "Active" : "Inactive"}</span>
+                      <span>{isActive ? t("common.active") : t("common.inactive")}</span>
                     </span>
 
                     <div className="flex items-center gap-1.5">
@@ -580,41 +577,27 @@ function StaffContent() {
                         type="button"
                         disabled={isInFlight || !editPermission.canDeactivate}
                         onClick={() => handleToggleActive(member)}
-                        title={
-                          !editPermission.canDeactivate
-                            ? editPermission.reason || "Action disabled"
-                            : isActive
-                            ? "Deactivate account"
-                            : "Activate account"
-                        }
-                        className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-40 ${
                           isActive
                             ? "border-[#EAE4F2] text-[#7A6F86] hover:bg-amber-50 hover:text-amber-700"
                             : "border-[#91A68D]/30 text-[#91A68D] bg-[#91A68D]/10"
                         }`}
                       >
-                        {isActive ? "Deactivate" : "Activate"}
+                        {isActive ? t("common.deactivate") : t("common.activate")}
                       </button>
 
                       <button
                         type="button"
                         disabled={isInFlight || !editPermission.canEdit}
                         onClick={() => handleOpenEdit(member)}
-                        title={
-                          !editPermission.canEdit
-                            ? editPermission.reason || "Action disabled"
-                            : isSelf
-                            ? "Edit profile"
-                            : "Edit account"
-                        }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] transition-colors cursor-pointer disabled:opacity-40"
                       >
                         {editPermission.canEdit ? (
                           <Edit3 className="w-3 h-3" />
                         ) : (
                           <Lock className="w-3 h-3 text-[#7A6F86]" />
                         )}
-                        <span>Edit</span>
+                        <span>{t("common.edit")}</span>
                       </button>
                     </div>
                   </div>

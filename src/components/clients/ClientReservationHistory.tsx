@@ -9,7 +9,7 @@ import {
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Spinner } from "@/components/ui/Spinner";
 import { Pagination } from "@/components/ui/Pagination";
-import { formatCurrency } from "@/lib/currency";
+import { useLocale } from "@/i18n";
 import {
   Calendar,
   Clock,
@@ -43,13 +43,14 @@ export function ClientReservationHistory({
   onStatusChange,
   pagination,
 }: ClientReservationHistoryProps) {
+  const { t, formatCurrency } = useLocale();
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-[#33283D]">Appointment History</h2>
+          <h2 className="text-lg font-bold text-[#33283D]">{t("clients.history")}</h2>
           <p className="text-xs text-[#7A6F86] mt-0.5">
-            All reservations booked for this client
+            {t("reservations.subtitle")}
           </p>
         </div>
         <Link
@@ -57,17 +58,14 @@ export function ClientReservationHistory({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] rounded-xl transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
-          Book Reservation
+          {t("reservations.newReservation")}
         </Link>
       </div>
 
       {reservations.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#EAE4F2] p-12 text-center space-y-3 shadow-xs">
           <Calendar className="w-10 h-10 text-[#C9B8E2] mx-auto" />
-          <h3 className="text-sm font-semibold text-[#33283D]">No Reservations Found</h3>
-          <p className="text-xs text-[#7A6F86] max-w-sm mx-auto">
-            This client does not have any appointments recorded yet.
-          </p>
+          <h3 className="text-sm font-semibold text-[#33283D]">{t("clients.noHistory")}</h3>
         </div>
       ) : (
         <>
@@ -77,19 +75,19 @@ export function ClientReservationHistory({
               <thead className="bg-[#FAF8FC]">
                 <tr>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                    Service
+                    {t("reservations.service")}
                   </th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                    Status
+                    {t("common.status")}
                   </th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                    Date & Time
+                    {t("common.date")} &amp; {t("common.time")}
                   </th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                    Price
+                    {t("dashboard.price")}
                   </th>
                   <th className="px-5 py-3 text-right text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                    Actions
+                    {t("common.actions")}
                   </th>
                 </tr>
               </thead>

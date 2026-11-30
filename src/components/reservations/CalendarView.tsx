@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { Spinner } from "@/components/ui/Spinner";
+import { useLocale } from "@/i18n";
 
 interface CalendarViewProps {
   reservations?: Reservation[];
@@ -63,6 +64,7 @@ export function CalendarView({
   updatingId,
   refreshKey = 0,
 }: CalendarViewProps) {
+  const { t } = useLocale();
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
   const [viewMode, setViewMode] = useState<ViewMode>("week");
   const [showCancelled, setShowCancelled] = useState<boolean>(false);
@@ -299,7 +301,7 @@ export function CalendarView({
               onClick={handleToday}
               className="px-2.5 py-1 text-xs font-semibold rounded-lg hover:bg-white text-[#33283D] transition-colors cursor-pointer"
             >
-              Today
+              {t("dashboard.range1d")}
             </button>
             <button
               onClick={handleNext}
@@ -329,8 +331,8 @@ export function CalendarView({
               title="Filter appointments by assigned therapist"
               aria-label="Filter appointments by assigned therapist"
             >
-              <option value="all">All Therapists</option>
-              <option value="unassigned">Unassigned</option>
+              <option value="all">{t("reservations.allTherapists")}</option>
+              <option value="unassigned">{t("common.unassigned")}</option>
               {filterTherapistsList.map((t) => (
                 <option key={t.id} value={String(t.id)}>
                   {t.name}
@@ -347,7 +349,7 @@ export function CalendarView({
               onChange={(e) => setShowCancelled(e.target.checked)}
               className="w-3.5 h-3.5 rounded border-[#C9B8E2] text-[#7455A4] focus:ring-[#7455A4] cursor-pointer"
             />
-            <span>Show cancelled</span>
+            <span>{t("reservations.status.cancelled")}</span>
           </label>
 
           {/* Day / Week Switcher */}
@@ -361,7 +363,7 @@ export function CalendarView({
                   : "text-[#7A6F86] hover:text-[#33283D]"
               }`}
             >
-              Day
+              {t("reservations.day")}
             </button>
             <button
               type="button"
@@ -372,7 +374,7 @@ export function CalendarView({
                   : "text-[#7A6F86] hover:text-[#33283D]"
               }`}
             >
-              Week
+              {t("reservations.week")}
             </button>
           </div>
         </div>
@@ -390,7 +392,7 @@ export function CalendarView({
             className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Retry</span>
+            <span>{t("common.retry")}</span>
           </button>
         </div>
       ) : (
@@ -405,7 +407,7 @@ export function CalendarView({
           <div className="flex border-b border-[#EAE4F2] bg-[#FAF8FC] sticky top-0 z-20">
             {/* Sticky Time Label Header Column */}
             <div className="w-16 flex-shrink-0 sticky left-0 z-30 bg-[#FAF8FC] border-r border-[#EAE4F2] py-2.5 text-center text-[11px] font-semibold text-[#7A6F86] uppercase tracking-wider">
-              Time
+              {t("dashboard.time")}
             </div>
 
             {/* Day Column Headers */}

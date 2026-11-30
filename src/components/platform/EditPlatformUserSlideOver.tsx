@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { apiFetch, ApiError } from "@/lib/api";
 import { PlatformUser, Role } from "@/types";
 import { generateSecurePassword } from "@/lib/password";
@@ -33,6 +34,7 @@ export function EditPlatformUserSlideOver({
   onSuccess,
 }: EditPlatformUserSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -99,10 +101,10 @@ export function EditPlatformUserSlideOver({
     try {
       await navigator.clipboard.writeText(savedPassword);
       setCopied(true);
-      toast.success("Password copied to clipboard.");
+      toast.success(t("common.success"));
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast.error("Failed to copy password to clipboard.");
+      toast.error(t("common.error"));
     }
   };
 
@@ -121,14 +123,14 @@ export function EditPlatformUserSlideOver({
 
     // Client-side validations
     const errors: Record<string, string[]> = {};
-    if (!name.trim()) errors.name = ["Name is required."];
-    if (!email.trim()) errors.email = ["Email is required."];
+    if (!name.trim()) errors.name = [t("common.required")];
+    if (!email.trim()) errors.email = [t("common.required")];
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       errors.email = ["Please enter a valid email address."];
     }
     if (isResettingPassword) {
       if (!newPassword.trim()) {
-        errors.password = ["Password is required."];
+        errors.password = [t("common.required")];
       } else if (newPassword.length < 8) {
         errors.password = ["Password must be at least 8 characters."];
       }
@@ -168,23 +170,14 @@ export function EditPlatformUserSlideOver({
         }
       );
 
-      const roleOrStatusChanged = role !== user.role || isActive !== user.is_active;
       const passChanged = Boolean(passCandidate);
 
       if (passChanged) {
         setSavedPassword(passCandidate);
-        toast.success(
-          "User updated and password reset. Note: Active sessions were revoked and the user is signed out."
-        );
+        toast.success(t("common.success"));
         onSuccess(res.user);
       } else {
-        if (roleOrStatusChanged) {
-          toast.success(
-            "User updated successfully. Note: Active sessions were revoked and the user is signed out on their next request."
-          );
-        } else {
-          toast.success("User updated successfully.");
-        }
+        toast.success(t("common.success"));
         onSuccess(res.user);
         onClose();
       }
@@ -194,7 +187,7 @@ export function EditPlatformUserSlideOver({
           setConflictError(
             err.message || "Cannot deactivate or change role of the last active owner."
           );
-          toast.error(err.message || "Cannot deactivate or change role of the last active owner.");
+          toast.error(err.message || t("common.error"));
         } else if (err.status === 422 && err.errors) {
           setFieldErrors(err.errors);
           const firstErrKey = Object.keys(err.errors)[0];
@@ -202,10 +195,10 @@ export function EditPlatformUserSlideOver({
             toast.error(err.errors[firstErrKey][0]);
           }
         } else {
-          toast.error(err.message || "Failed to update user.");
+          toast.error(err.message || t("common.error"));
         }
       } else {
-        toast.error("Failed to update user. Please check your connection.");
+        toast.error(t("common.error"));
       }
     } finally {
       setIsSubmitting(false);
@@ -235,7 +228,7 @@ export function EditPlatformUserSlideOver({
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#7455A4] hover:bg-[#63478e] shadow-sm transition-all cursor-pointer min-h-[40px] flex items-center justify-center gap-1.5"
             >
               <Check size={14} />
-              I&apos;ve saved it
+              {t("common.confirm")}
             </button>
           </div>
         }
@@ -250,18 +243,18 @@ export function EditPlatformUserSlideOver({
 
           <div className="bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl p-4 space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[#7A6F86]">User</span>
+              <span className="text-[#7A6F86]">{t("auth.name")}</span>
               <span className="font-semibold text-[#1A1626]">{name}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#7A6F86]">Email</span>
+              <span className="text-[#7A6F86]">{t("common.email")}</span>
               <span className="font-mono text-[#7455A4]">{email}</span>
             </div>
           </div>
 
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-[#33283D]">
-              New Password
+              {t("settings.newPassword")}
             </label>
             <div className="flex items-center gap-2">
               <div className="flex-1 px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl font-mono text-sm tracking-wider text-[#1A1626] select-all break-all">
@@ -291,7 +284,7 @@ export function EditPlatformUserSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title="Edit Spa User"
+      title={t("platform.editUserTitle")}
       description="Update account details, role, status, or reset credentials."
       icon={
         <div className="w-8 h-8 rounded-lg bg-purple-50 text-[#7455A4] flex items-center justify-center">
@@ -306,7 +299,7 @@ export function EditPlatformUserSlideOver({
             disabled={isSubmitting}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-[#6E627C] hover:bg-gray-100 transition-colors cursor-pointer min-h-[40px]"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -317,10 +310,10 @@ export function EditPlatformUserSlideOver({
             {isSubmitting ? (
               <>
                 <Spinner className="w-3.5 h-3.5 text-white" />
-                <span>Saving...</span>
+                <span>{t("common.saving")}</span>
               </>
             ) : (
-              <span>Save Changes</span>
+              <span>{t("products.saveChanges")}</span>
             )}
           </button>
         </div>
@@ -334,7 +327,7 @@ export function EditPlatformUserSlideOver({
           </div>
         )}
 
-        <FormField label="Full Name" error={fieldErrors.name?.[0]} required>
+        <FormField label={t("auth.name")} error={fieldErrors.name?.[0]} required>
           <input
             type="text"
             value={name}
@@ -344,7 +337,7 @@ export function EditPlatformUserSlideOver({
           />
         </FormField>
 
-        <FormField label="Email Address" error={fieldErrors.email?.[0]} required>
+        <FormField label={t("common.email")} error={fieldErrors.email?.[0]} required>
           <input
             type="email"
             value={email}
@@ -354,15 +347,15 @@ export function EditPlatformUserSlideOver({
           />
         </FormField>
 
-        <FormField label="Role" error={fieldErrors.role?.[0]} required>
+        <FormField label={t("auth.role")} error={fieldErrors.role?.[0]} required>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value as Role)}
             className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#EAE4F2] rounded-xl text-[#1A1626] focus:outline-none focus:ring-2 focus:ring-[#7455A4]/20 focus:border-[#7455A4] transition-all min-h-[40px] cursor-pointer"
           >
-            <option value="owner">Owner (Full tenant access)</option>
-            <option value="admin">Admin (Manage services, therapists, staff)</option>
-            <option value="staff">Staff (Bookings and clients only)</option>
+            <option value="owner">{t("staff.roles.owner")}</option>
+            <option value="admin">{t("staff.roles.admin")}</option>
+            <option value="staff">{t("staff.roles.staff")}</option>
           </select>
         </FormField>
 
@@ -370,9 +363,9 @@ export function EditPlatformUserSlideOver({
         <div className="pt-2 pb-2 border-t border-[#FAF8FC]">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-[#1A1626]">Account Active</p>
+              <p className="text-xs font-semibold text-[#1A1626]">{t("staff.accountActive")}</p>
               <p className="text-[11px] text-[#7A6F86]">
-                Deactivated users are blocked on their next authenticated request.
+                {t("staff.accountInactiveDesc")}
               </p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer min-h-[32px]">
@@ -400,7 +393,7 @@ export function EditPlatformUserSlideOver({
                 onChange={(e) => handleToggleResetPassword(e.target.checked)}
                 className="rounded border-[#EAE4F2] text-[#7455A4] focus:ring-[#7455A4]/20"
               />
-              <span>Reset User Password</span>
+              <span>{t("staff.changePassword")}</span>
             </label>
             {isResettingPassword && (
               <button

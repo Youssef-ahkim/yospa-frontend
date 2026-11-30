@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api";
 import { Team, Therapist } from "@/types";
 import { usePermissions } from "@/lib/permissions";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { TeamBadge, TEAM_COLORS } from "@/components/teams/TeamBadge";
 import { TeamFormSlideOver } from "@/components/teams/TeamFormSlideOver";
 import { AssignTherapistsSlideOver } from "@/components/teams/AssignTherapistsSlideOver";
@@ -39,6 +40,7 @@ export default function TeamDetailPage({
   const router = useRouter();
   const toast = useToast();
   const { canManageTeams, canManageTherapists } = usePermissions();
+  const { t } = useLocale();
 
   const [team, setTeam] = useState<Team | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,7 +75,7 @@ export default function TeamDetailPage({
         }
       } catch (err: unknown) {
         if (!ignore) {
-          setError(err instanceof Error ? err.message : "Failed to load department details.");
+          setError(err instanceof Error ? err.message : t("common.error"));
           setIsLoading(false);
         }
       }
@@ -84,7 +86,7 @@ export default function TeamDetailPage({
     return () => {
       ignore = true;
     };
-  }, [teamId, reloadToken]);
+  }, [teamId, reloadToken, t]);
 
   const handleOpenAddTherapist = () => {
     setEditingTherapist(null);
@@ -105,11 +107,11 @@ export default function TeamDetailPage({
         body: JSON.stringify({ team_id: null }),
       });
 
-      toast.success(`Removed "${removeTarget.name}" from ${team?.name}. Therapist is now unassigned.`);
+      toast.success(t("common.success"));
       setRemoveTarget(null);
       reloadTeam();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to remove therapist from team.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setIsRemoving(false);
     }
@@ -119,7 +121,7 @@ export default function TeamDetailPage({
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-3">
         <Spinner className="w-8 h-8 text-[#7455A4]" />
-        <p className="text-sm text-[#7A6F86]">Loading team details...</p>
+        <p className="text-sm text-[#7A6F86]">{t("common.loading")}</p>
       </div>
     );
   }
@@ -132,14 +134,14 @@ export default function TeamDetailPage({
           className="inline-flex items-center gap-1.5 text-sm text-[#7455A4] hover:underline font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Teams</span>
+          <span>{t("common.back")}</span>
         </Link>
 
         <div className="p-8 bg-white border border-[#EAE4F2] rounded-2xl text-center shadow-xs">
           <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-          <h2 className="text-lg font-bold text-[#33283D]">Team Not Found</h2>
+          <h2 className="text-lg font-bold text-[#33283D]">{t("common.noResults")}</h2>
           <p className="text-sm text-[#7A6F86] mt-1 mb-5">
-            {error || "The department you are looking for does not exist or you do not have permission to view it."}
+            {error || t("common.error")}
           </p>
           <div className="flex items-center justify-center gap-3">
             <button
@@ -147,13 +149,13 @@ export default function TeamDetailPage({
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FAF8FC] hover:bg-[#F0EAF7] text-[#7455A4] border border-[#EAE4F2] rounded-xl text-xs font-semibold cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Retry</span>
+              <span>{t("common.retry")}</span>
             </button>
             <button
               onClick={() => router.push("/dashboard/teams")}
               className="px-4 py-2 bg-[#7455A4] hover:bg-[#5E4387] text-white rounded-xl text-xs font-semibold cursor-pointer"
             >
-              Back to Teams Hub
+              {t("teams.title")}
             </button>
           </div>
         </div>
@@ -174,7 +176,7 @@ export default function TeamDetailPage({
           className="hover:text-[#7455A4] transition-colors inline-flex items-center gap-1"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Teams</span>
+          <span>{t("teams.title")}</span>
         </Link>
         <span>/</span>
         <span className="font-semibold text-[#33283D] truncate">{team.name}</span>
@@ -192,22 +194,22 @@ export default function TeamDetailPage({
               <TeamBadge name={team.color.toUpperCase()} color={team.color} size="sm" />
               {!team.is_active && (
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                  Inactive
+                  {t("teams.inactive")}
                 </span>
               )}
             </div>
 
             <p className="text-sm text-[#7A6F86] max-w-2xl">
-              {team.description || "No description provided for this department."}
+              {team.description || t("teams.noNotes")}
             </p>
 
             <div className="flex items-center gap-4 pt-1 text-xs text-[#7A6F86]">
               <span>
-                <strong className="text-[#33283D] font-semibold">{therapists.length}</strong> total therapists
+                <strong className="text-[#33283D] font-semibold">{therapists.length}</strong> {t("teams.totalCount", { count: therapists.length })}
               </span>
               <span>•</span>
               <span>
-                <strong className="text-emerald-700 font-semibold">{activeCount}</strong> active for bookings
+                <strong className="text-emerald-700 font-semibold">{activeCount}</strong> {t("teams.active")}
               </span>
             </div>
           </div>
@@ -221,7 +223,7 @@ export default function TeamDetailPage({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF8FC] hover:bg-[#F0EAF7] text-[#7455A4] border border-[#EAE4F2] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
-                <span>Edit Team</span>
+                <span>{t("teams.editTeam")}</span>
               </button>
             )}
 
@@ -233,7 +235,7 @@ export default function TeamDetailPage({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#FAF8FC] text-[#33283D] border border-[#EAE4F2] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5 text-[#7455A4]" />
-                  <span>Assign Existing</span>
+                  <span>{t("teams.assignTherapists")}</span>
                 </button>
 
                 <button
@@ -242,7 +244,7 @@ export default function TeamDetailPage({
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#7455A4] hover:bg-[#5E4387] text-white rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>New Therapist</span>
+                  <span>{t("therapists.newTherapist")}</span>
                 </button>
               </>
             )}
@@ -253,9 +255,9 @@ export default function TeamDetailPage({
       {/* Members Section Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-[#33283D]">Department Members</h2>
+          <h2 className="text-lg font-bold text-[#33283D]">{t("teams.membersTitle")}</h2>
           <p className="text-xs text-[#7A6F86]">
-            Therapists and practitioners assigned to {team.name}
+            {t("teams.membersSubtitle")}
           </p>
         </div>
 
@@ -263,7 +265,7 @@ export default function TeamDetailPage({
           href={`/dashboard/therapists?team_id=${team.id}`}
           className="text-xs text-[#7455A4] hover:underline font-semibold"
         >
-          View in full directory →
+          {t("teams.viewAll")} →
         </Link>
       </div>
 
@@ -273,9 +275,9 @@ export default function TeamDetailPage({
           <div className="w-12 h-12 bg-[#F0EAF7] text-[#7455A4] rounded-2xl flex items-center justify-center mx-auto mb-3">
             <UsersRound className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-[#33283D]">No therapists assigned to {team.name}</h3>
+          <h3 className="text-base font-bold text-[#33283D]">{t("teams.noMembers")}</h3>
           <p className="text-xs text-[#7A6F86] max-w-sm mx-auto mt-1 mb-5">
-            Assign existing therapists from other departments or create new practitioners directly into this team.
+            {t("teams.noMembersDesc")}
           </p>
           {canManageTherapists && (
             <div className="flex items-center justify-center gap-3">
@@ -284,14 +286,14 @@ export default function TeamDetailPage({
                 onClick={() => setIsAssignOpen(true)}
                 className="px-4 py-2 bg-white hover:bg-[#FAF8FC] text-[#33283D] border border-[#EAE4F2] rounded-xl text-xs font-semibold cursor-pointer"
               >
-                Assign Existing Therapists
+                {t("teams.assignTherapists")}
               </button>
               <button
                 type="button"
                 onClick={handleOpenAddTherapist}
                 className="px-4 py-2 bg-[#7455A4] hover:bg-[#5E4387] text-white rounded-xl text-xs font-semibold cursor-pointer"
               >
-                + Add New Therapist
+                + {t("therapists.newTherapist")}
               </button>
             </div>
           )}
@@ -303,19 +305,19 @@ export default function TeamDetailPage({
               <thead className="bg-[#FAF8FC] border-b border-[#EAE4F2] text-[11px] font-bold text-[#7A6F86] uppercase tracking-wider">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">
-                    Therapist
+                    {t("therapists.therapistName")}
                   </th>
                   <th scope="col" className="px-5 py-3.5">
-                    Role / Specialty
+                    {t("therapists.roleTag")}
                   </th>
                   <th scope="col" className="px-5 py-3.5">
-                    Contact
+                    {t("clients.phone")} / {t("common.email")}
                   </th>
                   <th scope="col" className="px-5 py-3.5">
-                    Status
+                    {t("common.status")}
                   </th>
                   <th scope="col" className="px-5 py-3.5 text-right">
-                    Actions
+                    {t("common.actions")}
                   </th>
                 </tr>
               </thead>
@@ -358,7 +360,7 @@ export default function TeamDetailPage({
                             <span>{therapist.role_tag}</span>
                           </span>
                         ) : (
-                          <span className="text-xs text-[#7A6F86] italic">None</span>
+                          <span className="text-xs text-[#7A6F86] italic">-</span>
                         )}
                       </td>
 
@@ -378,7 +380,7 @@ export default function TeamDetailPage({
                             </div>
                           )}
                           {!therapist.phone && !therapist.email && (
-                            <span className="text-[#7A6F86] italic">No contact info</span>
+                            <span className="text-[#7A6F86] italic">-</span>
                           )}
                         </div>
                       </td>
@@ -388,12 +390,12 @@ export default function TeamDetailPage({
                         {isActive ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <CheckCircle2 className="w-3 h-3" />
-                            <span>Active</span>
+                            <span>{t("common.active")}</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
                             <XCircle className="w-3 h-3" />
-                            <span>Inactive</span>
+                            <span>{t("common.inactive")}</span>
                           </span>
                         )}
                       </td>
@@ -406,7 +408,7 @@ export default function TeamDetailPage({
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditTherapist(therapist)}
-                                title="Edit Therapist"
+                                title={t("therapists.editTherapist")}
                                 className="p-1.5 text-[#7A6F86] hover:text-[#7455A4] hover:bg-[#FAF8FC] rounded-lg transition-colors cursor-pointer"
                               >
                                 <Edit3 className="w-4 h-4" />
@@ -415,7 +417,7 @@ export default function TeamDetailPage({
                               <button
                                 type="button"
                                 onClick={() => setRemoveTarget(therapist)}
-                                title="Remove from this Team"
+                                title={t("teams.removeFromTeam")}
                                 className="p-1.5 text-[#7A6F86] hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
                               >
                                 <UserMinus className="w-4 h-4" />
@@ -463,13 +465,14 @@ export default function TeamDetailPage({
         open={Boolean(removeTarget)}
         onClose={() => setRemoveTarget(null)}
         onConfirm={handleConfirmRemoveFromTeam}
-        title={`Remove from ${team.name}?`}
-        confirmLabel="Remove from Team"
-        confirmLoadingLabel="Removing..."
+        title={t("teams.removeConfirmTitle")}
+        confirmLabel={t("teams.removeFromTeam")}
+        confirmLoadingLabel={t("common.saving")}
+        cancelLabel={t("common.cancel")}
         isConfirming={isRemoving}
       >
         <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-          Are you sure you want to remove &quot;{removeTarget?.name}&quot; from this department? The therapist will remain registered in your spa as unassigned.
+          {t("teams.removeConfirmMessage", { name: removeTarget?.name || "" })}
         </p>
       </ConfirmDialog>
     </div>

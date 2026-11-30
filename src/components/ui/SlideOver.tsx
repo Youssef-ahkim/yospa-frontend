@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { useLocale } from "@/i18n";
 
 interface SlideOverProps {
   open: boolean;
@@ -25,6 +26,7 @@ export function SlideOver({
   footer,
   width = "max-w-md",
 }: SlideOverProps) {
+  const { t } = useLocale();
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -129,7 +131,7 @@ export function SlideOver({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-[#7A6F86] hover:text-[#33283D] hover:bg-[#FAF8FC] cursor-pointer transition-colors"
-            aria-label="Close panel"
+            aria-label={t("common.close")}
           >
             <X className="w-4 h-4" />
           </button>

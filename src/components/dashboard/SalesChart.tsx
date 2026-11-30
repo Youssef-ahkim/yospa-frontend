@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { formatCurrency } from "@/lib/currency";
 import { ChevronDown, Check, TrendingUp, AlertCircle, RotateCcw } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { SalesReportData, SalesReportRange, SalesBucket } from "@/types";
+import { useLocale } from "@/i18n";
 
 export type MetricType = "revenue" | "bookings";
 
@@ -15,6 +15,7 @@ interface SalesChartProps {
 }
 
 export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartProps) {
+  const { t, formatCurrency } = useLocale();
   const [metricType, setMetricType] = useState<MetricType>("revenue");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [showMetricDropdown, setShowMetricDropdown] = useState(false);
@@ -174,11 +175,11 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
       {/* Top Report Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-[#33283D]">Your sales report</h2>
+          <h2 className="text-base sm:text-lg font-bold text-[#33283D]">{t("dashboard.salesReport")}</h2>
           <p className="text-xs text-[#7A6F86] mt-0.5">
             {canSeeRevenue
-              ? "Look at your revenue and appointments"
-              : "Look at your appointment bookings"}
+              ? t("dashboard.salesReportLookRevenue")
+              : t("dashboard.salesReportLookBookings")}
           </p>
         </div>
 
@@ -190,7 +191,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
               onClick={() => setShowMetricDropdown(!showMetricDropdown)}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl text-xs font-semibold text-[#33283D] hover:bg-[#F0EAF7] transition-colors cursor-pointer"
             >
-              <span>{metricType === "revenue" ? "Total Sales" : "Total Bookings"}</span>
+              <span>{metricType === "revenue" ? t("dashboard.totalSales") : t("dashboard.totalBookingsMetric")}</span>
               <ChevronDown className="w-3.5 h-3.5 text-[#7A6F86]" />
             </button>
 
@@ -208,7 +209,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
                       : "text-[#33283D] hover:bg-[#FAF8FC]"
                   }`}
                 >
-                  <span>Total Sales</span>
+                  <span>{t("dashboard.totalSales")}</span>
                   {metricType === "revenue" && <Check className="w-3.5 h-3.5" />}
                 </button>
                 <button
@@ -223,7 +224,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
                       : "text-[#33283D] hover:bg-[#FAF8FC]"
                   }`}
                 >
-                  <span>Total Bookings</span>
+                  <span>{t("dashboard.totalBookingsMetric")}</span>
                   {metricType === "bookings" && <Check className="w-3.5 h-3.5" />}
                 </button>
               </div>
@@ -231,7 +232,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
           </div>
         ) : (
           <span className="inline-flex items-center px-3 py-1 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl text-xs font-semibold text-[#7A6F86]">
-            Total Bookings
+            {t("dashboard.totalBookingsMetric")}
           </span>
         )}
       </div>
@@ -263,7 +264,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-red-600 text-white rounded-xl text-xs font-semibold hover:bg-red-700 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Retry
+            {t("common.retry")}
           </button>
         </div>
       ) : (
@@ -275,17 +276,17 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
               <p className="text-3xl sm:text-4xl font-extrabold text-[#33283D] tracking-tight">
                 {effectiveMetric === "revenue"
                   ? formatCurrency(activeTotals.revenue ?? 0)
-                  : `${activeTotals.bookings} Bookings`}
+                  : t("dashboard.bookingsCount", { count: activeTotals.bookings })}
               </p>
               <div className="flex items-center gap-2 mt-2">
                 <span className="text-[11px] text-[#7A6F86]">
                   {range === "1d"
-                    ? "Today so far"
+                    ? t("dashboard.todaySoFar")
                     : range === "7d"
-                    ? "Last 7 days"
+                    ? t("dashboard.last7Days")
                     : range === "30d"
-                    ? "Last 30 days"
-                    : "Last 12 months"}
+                    ? t("dashboard.last30Days")
+                    : t("dashboard.last12Months")}
                 </span>
               </div>
             </div>
@@ -331,11 +332,11 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
                 </div>
                 <p className="text-xs font-bold text-[#33283D]">
                   {canSeeRevenue
-                    ? "No completed sales in this period"
-                    : "No bookings recorded in this period"}
+                    ? t("dashboard.noCompletedSales")
+                    : t("dashboard.noBookingsPeriod")}
                 </p>
                 <p className="text-[11px] text-[#7A6F86] mt-0.5 max-w-xs">
-                  Appointments within this date range will appear on the performance chart.
+                  {t("dashboard.chartEmptyHint")}
                 </p>
               </div>
             ) : (
@@ -419,7 +420,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
                       <div className="space-y-0.5 text-[10px] text-white/80 pt-0.5">
                         <p className="flex items-center gap-1.5 font-medium">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#91A68D]" />
-                          <span>{nonFuturePoints[hoveredIndex].data.bookings} Bookings</span>
+                          <span>{t("dashboard.bookingsCount", { count: nonFuturePoints[hoveredIndex].data.bookings })}</span>
                         </p>
                         {canSeeRevenue && nonFuturePoints[hoveredIndex].data.revenue !== null && (
                           <p className="flex items-center gap-1.5 font-medium">

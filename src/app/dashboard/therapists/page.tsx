@@ -7,6 +7,7 @@ import { apiFetch, ApiError } from "@/lib/api";
 import { Therapist, Team } from "@/types";
 import { usePermissions } from "@/lib/permissions";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { TeamBadge } from "@/components/teams/TeamBadge";
 import { TherapistFormSlideOver } from "@/components/therapists/TherapistFormSlideOver";
@@ -50,6 +51,7 @@ function TherapistsContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { canManageTherapists } = usePermissions();
+  const { t } = useLocale();
 
   // Read URL query parameters
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
@@ -177,12 +179,11 @@ function TherapistsContent() {
       );
 
       toast.success(
-        response.message ||
-          `Therapist "${therapist.name}" is now ${nextStatus ? "active" : "inactive"}.`
+        response.message || t("common.success")
       );
       refresh();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to update therapist status.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setInFlightIds((prev) => {
         const next = { ...prev };
@@ -206,19 +207,19 @@ function TherapistsContent() {
       });
 
       setDeleteTarget(null);
-      toast.success(response.message || `Therapist "${target.name}" was deleted successfully.`);
+      toast.success(response.message || t("common.success"));
       refresh();
     } catch (err: unknown) {
       const apiErr = err instanceof ApiError ? err : null;
       if (apiErr?.status === 409) {
         setDeleteTarget(null);
-        toast.error(apiErr.message || "This therapist cannot be deleted because they have existing reservations.");
+        toast.error(apiErr.message || t("therapists.deactivateInsteadMessage"));
         const isActive = target.is_active ?? true;
         if (isActive) {
           setDeactivateTarget(target);
         }
       } else {
-        toast.error(err instanceof Error ? err.message : "Failed to delete therapist.");
+        toast.error(err instanceof Error ? err.message : t("common.error"));
       }
     } finally {
       setIsDeleting(false);
@@ -247,11 +248,11 @@ function TherapistsContent() {
         }
       );
 
-      toast.success(response.message || `Therapist "${target.name}" was deactivated.`);
+      toast.success(response.message || t("common.success"));
       setDeactivateTarget(null);
       refresh();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to deactivate therapist.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setIsDeactivating(false);
       setInFlightIds((prev) => {
@@ -268,17 +269,17 @@ function TherapistsContent() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">Therapists</h1>
+            <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">{t("therapists.title")}</h1>
             <Link
               href="/dashboard/teams"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7455A4] hover:text-[#5E4387] bg-[#F0EAF7] hover:bg-[#E4D8F0] px-2.5 py-1 rounded-lg transition-colors border border-[#C9B8E2]/40"
             >
               <UsersRound className="w-3.5 h-3.5" />
-              <span>Teams Hub</span>
+              <span>{t("therapists.teamsHub")}</span>
             </Link>
           </div>
           <p className="text-sm text-[#7A6F86] mt-0.5">
-            Manage your massage therapists, specialists, and assignment colors
+            {t("therapists.subtitle")}
           </p>
         </div>
         {canManageTherapists && (
@@ -288,7 +289,7 @@ function TherapistsContent() {
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white font-semibold text-sm rounded-xl shadow-xs transition-all duration-200 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>New therapist</span>
+            <span>{t("therapists.newTherapist")}</span>
           </button>
         )}
       </div>
@@ -300,7 +301,7 @@ function TherapistsContent() {
           <Search className="w-4 h-4 text-[#7A6F86] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search therapists by name, role, phone, email..."
+            placeholder={t("therapists.searchPlaceholder")}
             value={searchInput}
             onChange={(e) => {
               const val = e.target.value;
@@ -333,11 +334,11 @@ function TherapistsContent() {
               onChange={(e) => updateQuery({ team_id: e.target.value || null, page: 1 })}
               className="px-3 py-2.5 text-xs font-medium border border-[#EAE4F2] rounded-xl bg-white text-[#33283D] focus:outline-none focus:ring-2 focus:ring-[#7455A4] shadow-xs cursor-pointer hover:border-[#C9B8E2] transition-colors"
             >
-              <option value="">All Teams / Departments</option>
-              <option value="unassigned">Unassigned Only</option>
-              {teams.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
+              <option value="">{t("therapists.allTeamsOption")}</option>
+              <option value="unassigned">{t("therapists.unassignedOption")}</option>
+              {teams.map((team) => (
+                <option key={team.id} value={team.id}>
+                  {team.name}
                 </option>
               ))}
             </select>
@@ -351,7 +352,7 @@ function TherapistsContent() {
               onChange={(e) => updateQuery({ all: e.target.checked ? 1 : null, page: 1 })}
               className="w-4 h-4 rounded border-[#C9B8E2] text-[#7455A4] focus:ring-[#7455A4] cursor-pointer"
             />
-            <span>Show inactive</span>
+            <span>{t("therapists.showInactive")}</span>
           </label>
         </div>
       </div>
@@ -361,7 +362,7 @@ function TherapistsContent() {
         <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 shadow-xs">
           <AlertCircle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-sm font-semibold">Failed to load therapists</p>
+            <p className="text-sm font-semibold">{t("common.error")}</p>
             <p className="text-xs text-red-600 mt-0.5">{error}</p>
           </div>
           <button
@@ -370,7 +371,7 @@ function TherapistsContent() {
             className="inline-flex items-center gap-1 text-xs font-bold text-red-700 hover:text-red-900 bg-red-100/80 hover:bg-red-200/80 px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex-shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Retry</span>
+            <span>{t("common.retry")}</span>
           </button>
         </div>
       )}
@@ -402,13 +403,13 @@ function TherapistsContent() {
           <div className="max-w-sm mx-auto space-y-1">
             <h3 className="text-base font-bold text-[#33283D]">
               {searchParam
-                ? "No therapists match your search"
-                : "No therapists registered yet"}
+                ? t("common.noResults")
+                : t("therapists.emptyTitle")}
             </h3>
             <p className="text-xs text-[#7A6F86]">
               {searchParam
-                ? "Try clearing your search query or enabling inactive therapists."
-                : "Add your first massage specialist or practitioner to start assigning appointments."}
+                ? t("common.noResults")
+                : t("therapists.emptyDesc")}
             </p>
           </div>
           {!searchParam ? (
@@ -419,7 +420,7 @@ function TherapistsContent() {
                 className="inline-flex items-center gap-2 px-4 py-2 bg-[#7455A4] hover:bg-[#5E4387] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>New therapist</span>
+                <span>{t("therapists.newTherapist")}</span>
               </button>
             ) : null
           ) : (
@@ -431,7 +432,7 @@ function TherapistsContent() {
               }}
               className="text-xs font-semibold text-[#7455A4] hover:underline cursor-pointer"
             >
-              Reset search
+              {t("staff.resetSearch")}
             </button>
           )}
         </div>
@@ -442,12 +443,12 @@ function TherapistsContent() {
             <table className="min-w-full divide-y divide-[#EAE4F2] text-left text-xs">
               <thead className="bg-[#FAF8FC]">
                 <tr className="text-[11px] font-semibold text-[#7A6F86] uppercase tracking-wider">
-                  <th className="px-6 py-3.5">Therapist</th>
-                  <th className="px-6 py-3.5">Department & Role</th>
-                  <th className="px-6 py-3.5">Contact</th>
-                  <th className="px-6 py-3.5">Color Tag</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  {canManageTherapists && <th className="px-6 py-3.5 text-right">Actions</th>}
+                  <th className="px-6 py-3.5">{t("therapists.therapistName")}</th>
+                  <th className="px-6 py-3.5">{t("therapists.department")} & {t("therapists.roleTag")}</th>
+                  <th className="px-6 py-3.5">{t("clients.phone")} / {t("common.email")}</th>
+                  <th className="px-6 py-3.5">{t("therapists.calendarColor")}</th>
+                  <th className="px-6 py-3.5">{t("common.status")}</th>
+                  {canManageTherapists && <th className="px-6 py-3.5 text-right">{t("common.actions")}</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#FAF8FC] bg-white">
@@ -489,7 +490,7 @@ function TherapistsContent() {
                               </p>
                             ) : (
                               <p className="text-xs text-[#7A6F86]/50 italic mt-0.5">
-                                No notes provided
+                                -
                               </p>
                             )}
                           </div>
@@ -503,7 +504,7 @@ function TherapistsContent() {
                             <TeamBadge name={therapist.team.name} color={therapist.team.color} size="sm" />
                           ) : (
                             <span className="text-[11px] text-[#7A6F86] bg-[#FAF8FC] px-2 py-0.5 rounded-md border border-[#EAE4F2] font-medium">
-                              Unassigned
+                              {t("therapists.noTeam")}
                             </span>
                           )}
                           {therapist.role_tag && (
@@ -524,7 +525,7 @@ function TherapistsContent() {
                               <span>{therapist.phone}</span>
                             </span>
                           ) : (
-                            <span className="text-[#7A6F86]/50 italic">No phone</span>
+                            <span className="text-[#7A6F86]/50 italic">-</span>
                           )}
                           {therapist.email && (
                             <span className="flex items-center gap-1.5">
@@ -562,7 +563,7 @@ function TherapistsContent() {
                               isActive ? "bg-[#91A68D]" : "bg-gray-400"
                             }`}
                           />
-                          <span>{isActive ? "Active" : "Inactive"}</span>
+                          <span>{isActive ? t("common.active") : t("common.inactive")}</span>
                         </span>
                       </td>
 
@@ -575,7 +576,7 @@ function TherapistsContent() {
                               type="button"
                               disabled={isInFlight}
                               onClick={() => handleToggleActive(therapist)}
-                              title={isActive ? "Deactivate therapist" : "Activate therapist"}
+                              title={isActive ? t("common.deactivate") : t("common.activate")}
                               className={`p-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                                 isActive
                                   ? "border-[#EAE4F2] text-[#7A6F86] hover:text-amber-700 hover:bg-amber-50 hover:border-amber-200"
@@ -593,7 +594,7 @@ function TherapistsContent() {
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
-                              <span>Edit</span>
+                              <span>{t("common.edit")}</span>
                             </button>
 
                             {/* Delete */}
@@ -602,7 +603,7 @@ function TherapistsContent() {
                               disabled={isInFlight}
                               onClick={() => setDeleteTarget(therapist)}
                               className="p-1.5 rounded-lg text-xs font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                              title="Delete therapist"
+                              title={t("common.delete")}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -654,7 +655,7 @@ function TherapistsContent() {
                               {therapist.phone}
                             </span>
                           ) : (
-                            <span className="text-[#7A6F86]/50 italic">No phone</span>
+                            <span className="text-[#7A6F86]/50 italic">-</span>
                           )}
                         </div>
                         {/* Mobile Team & Role tag */}
@@ -663,7 +664,7 @@ function TherapistsContent() {
                             <TeamBadge name={therapist.team.name} color={therapist.team.color} size="sm" />
                           ) : (
                             <span className="text-[10px] text-[#7A6F86] bg-[#FAF8FC] px-1.5 py-0.5 rounded border border-[#EAE4F2]">
-                              Unassigned
+                              {t("therapists.noTeam")}
                             </span>
                           )}
                           {therapist.role_tag && (
@@ -688,7 +689,7 @@ function TherapistsContent() {
                           isActive ? "bg-[#91A68D]" : "bg-gray-400"
                         }`}
                       />
-                      <span>{isActive ? "Active" : "Inactive"}</span>
+                      <span>{isActive ? t("common.active") : t("common.inactive")}</span>
                     </span>
                   </div>
 
@@ -711,7 +712,7 @@ function TherapistsContent() {
                             : "border-[#91A68D]/30 text-[#91A68D] bg-[#91A68D]/10"
                         }`}
                       >
-                        {isActive ? "Deactivate" : "Activate"}
+                        {isActive ? t("common.deactivate") : t("common.activate")}
                       </button>
 
                       <button
@@ -720,8 +721,8 @@ function TherapistsContent() {
                         onClick={() => handleOpenEdit(therapist)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] transition-colors cursor-pointer disabled:opacity-40"
                       >
-                        <Edit3 className="w-3 h-3" />
-                        <span>Edit</span>
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>{t("common.edit")}</span>
                       </button>
 
                       <button
@@ -729,7 +730,7 @@ function TherapistsContent() {
                         disabled={isInFlight}
                         onClick={() => setDeleteTarget(therapist)}
                         className="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors cursor-pointer disabled:opacity-40"
-                        title="Delete therapist"
+                        title={t("common.delete")}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -768,13 +769,13 @@ function TherapistsContent() {
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title={`Delete Therapist "${deleteTarget?.name}"?`}
-        confirmLabel="Yes, Delete Therapist"
-        confirmLoadingLabel="Deleting..."
+        title={t("therapists.deleteConfirmTitle", { name: deleteTarget?.name || "" })}
+        confirmLabel={t("common.delete")}
+        confirmLoadingLabel={t("common.deleting")}
         isConfirming={isDeleting}
       >
         <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-          Are you sure you want to permanently delete this therapist? This action cannot be undone.
+          {t("therapists.deleteConfirmMessage", { name: deleteTarget?.name || "" })}
         </p>
       </ConfirmDialog>
 
@@ -783,14 +784,13 @@ function TherapistsContent() {
         open={Boolean(deactivateTarget)}
         onClose={() => setDeactivateTarget(null)}
         onConfirm={handleConfirmDeactivateInstead}
-        title={`Deactivate "${deactivateTarget?.name}" Instead?`}
-        confirmLabel="Deactivate Therapist"
-        confirmLoadingLabel="Deactivating..."
+        title={t("therapists.deactivateInsteadTitle", { name: deactivateTarget?.name || "" })}
+        confirmLabel={t("common.deactivate")}
+        confirmLoadingLabel={t("common.saving")}
         isConfirming={isDeactivating}
       >
         <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-          This therapist cannot be deleted because they are assigned to existing or historical appointments.
-          Would you like to deactivate them instead so they are hidden from future appointment bookings?
+          {t("therapists.deactivateInsteadMessage", { name: deactivateTarget?.name || "" })}
         </p>
       </ConfirmDialog>
     </div>

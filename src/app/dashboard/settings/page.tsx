@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/i18n";
 import { ChangePasswordCard } from "@/components/account/ChangePasswordCard";
 import {
   Building2,
@@ -13,6 +14,7 @@ import {
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  const { t } = useLocale();
 
   const initials = user?.name
     ? user.name
@@ -29,9 +31,9 @@ export default function SettingsPage() {
     <div className="space-y-6 max-w-3xl">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#1A1626] tracking-tight">Settings</h1>
+        <h1 className="text-2xl font-bold text-[#1A1626] tracking-tight">{t("settings.title")}</h1>
         <p className="text-sm text-[#7A6F86] mt-1">
-          View your account preferences and spa tenant details
+          {t("settings.subtitle")}
         </p>
       </div>
 
@@ -41,7 +43,7 @@ export default function SettingsPage() {
           <div className="w-7 h-7 rounded-lg bg-[#F0EAF7] flex items-center justify-center">
             <User className="w-3.5 h-3.5 text-[#7455A4]" />
           </div>
-          <h2 className="text-sm font-semibold text-[#1A1626]">Profile Information</h2>
+          <h2 className="text-sm font-semibold text-[#1A1626]">{t("settings.accountSection")}</h2>
         </div>
 
         <div className="p-6 space-y-6">
@@ -60,7 +62,7 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#7A6F86] uppercase tracking-wider mb-1.5">
-                Full Name
+                {t("auth.name")}
               </label>
               <div className="text-sm font-medium text-[#1A1626] bg-[#FAF8FC] px-3.5 py-2.5 rounded-xl border border-[#EAE4F2]">
                 {user?.name || "N/A"}
@@ -68,7 +70,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#7A6F86] uppercase tracking-wider mb-1.5">
-                Email Address
+                {t("common.email")}
               </label>
               <div className="text-sm font-medium text-[#1A1626] bg-[#FAF8FC] px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#7A6F86] flex-shrink-0" />
@@ -79,7 +81,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Change Password Card (reused shared component) */}
+      {/* Change Password Card */}
       <ChangePasswordCard />
 
       {/* Spa / Tenant card */}
@@ -88,14 +90,14 @@ export default function SettingsPage() {
           <div className="w-7 h-7 rounded-lg bg-[#F0EAF7] flex items-center justify-center">
             <Building2 className="w-3.5 h-3.5 text-[#7455A4]" />
           </div>
-          <h2 className="text-sm font-semibold text-[#1A1626]">Spa Details</h2>
+          <h2 className="text-sm font-semibold text-[#1A1626]">{t("platform.spas")}</h2>
         </div>
 
         <div className="p-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#7A6F86] uppercase tracking-wider mb-1.5">
-                Spa Name
+                {t("platform.spaName")}
               </label>
               <div className="text-sm font-medium text-[#1A1626] bg-[#FAF8FC] px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-[#7455A4] flex-shrink-0" />
@@ -113,7 +115,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#7A6F86] uppercase tracking-wider mb-1.5">
-                Tenant Status
+                {t("common.status")}
               </label>
               <div className="text-sm font-medium text-[#1A1626] bg-[#FAF8FC] px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] flex items-center gap-2">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#7455A4] flex-shrink-0" />

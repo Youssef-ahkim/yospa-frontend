@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { usePermissions } from "@/lib/permissions";
 import { useDashboardData } from "@/hooks/useDashboardData";
+import { useLocale } from "@/i18n";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { StatCards } from "@/components/dashboard/StatCards";
@@ -15,23 +16,24 @@ import { SalesReportRange } from "@/types";
 export default function DashboardPage() {
   const { user } = useAuth();
   const { canSeeRevenue } = usePermissions();
+  const { t, formatDate } = useLocale();
   const { isLoading, error, data, refetch } = useDashboardData();
   const [range, setRange] = useState<SalesReportRange>("7d");
 
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good Morning";
-    if (hour < 18) return "Good Afternoon";
-    return "Good Evening";
-  }, []);
+    if (hour < 12) return t("dashboard.goodMorning");
+    if (hour < 18) return t("dashboard.goodAfternoon");
+    return t("dashboard.goodEvening");
+  }, [t]);
 
   const todayFormatted = useMemo(() => {
-    return new Date().toLocaleDateString("en-US", {
+    return formatDate(new Date(), {
       day: "numeric",
       month: "short",
       year: "numeric",
     });
-  }, []);
+  }, [formatDate]);
 
   return (
     <div className="space-y-6 pb-6 text-[#33283D]">
@@ -53,7 +55,7 @@ export default function DashboardPage() {
             className="flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-semibold hover:bg-red-700 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
-            Retry
+            {t("common.retry")}
           </button>
         </div>
       )}

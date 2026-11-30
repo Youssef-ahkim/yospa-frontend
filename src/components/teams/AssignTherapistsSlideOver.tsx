@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { apiFetch } from "@/lib/api";
 import { Team, Therapist } from "@/types";
 import { TeamBadge } from "@/components/teams/TeamBadge";
@@ -23,6 +24,7 @@ export function AssignTherapistsSlideOver({
   onSuccess,
 }: AssignTherapistsSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
   const [therapists, setTherapists] = useState<Therapist[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,13 +45,13 @@ export function AssignTherapistsSlideOver({
           setTherapists(list);
           // Pre-select therapists already in this team
           const existingInTeam = list
-            .filter((t) => t.team_id === team.id)
-            .map((t) => t.id);
+            .filter((th) => th.team_id === team.id)
+            .map((th) => th.id);
           setSelectedIds(existingInTeam);
         }
       } catch (err: unknown) {
         if (!isCancelled) {
-          toast.error(err instanceof Error ? err.message : "Failed to load therapists list.");
+          toast.error(err instanceof Error ? err.message : t("common.error"));
         }
       } finally {
         if (!isCancelled) {
@@ -63,17 +65,17 @@ export function AssignTherapistsSlideOver({
     return () => {
       isCancelled = true;
     };
-  }, [open, team.id, toast]);
+  }, [open, team.id, toast, t]);
 
   const filteredTherapists = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return therapists;
     return therapists.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        (t.role_tag && t.role_tag.toLowerCase().includes(q)) ||
-        (t.email && t.email.toLowerCase().includes(q)) ||
-        (t.team && t.team.name.toLowerCase().includes(q))
+      (th) =>
+        th.name.toLowerCase().includes(q) ||
+        (th.role_tag && th.role_tag.toLowerCase().includes(q)) ||
+        (th.email && th.email.toLowerCase().includes(q)) ||
+        (th.team && th.team.name.toLowerCase().includes(q))
     );
   }, [therapists, search]);
 
@@ -85,15 +87,15 @@ export function AssignTherapistsSlideOver({
 
   const handleSelectAllUnassigned = () => {
     const unassignedIds = therapists
-      .filter((t) => !t.team_id || t.team_id === team.id)
-      .map((t) => t.id);
+      .filter((th) => !th.team_id || th.team_id === team.id)
+      .map((th) => th.id);
     setSelectedIds((prev) => Array.from(new Set([...prev, ...unassignedIds])));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedIds.length === 0) {
-      toast.error("Please select at least one therapist to assign.");
+      toast.error(t("teams.assignTherapistsDesc"));
       return;
     }
 
@@ -108,12 +110,12 @@ export function AssignTherapistsSlideOver({
       );
 
       toast.success(
-        response.message || `Successfully assigned ${response.updated_count ?? selectedIds.length} therapist(s).`
+        response.message || t("common.success")
       );
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to assign therapists.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setIsSubmitting(false);
     }
@@ -123,8 +125,8 @@ export function AssignTherapistsSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={`Assign to ${team.name}`}
-      description="Select therapists to add to this department. Therapists currently assigned to another team will be reassigned."
+      title={`${t("teams.assignTherapists")} - ${team.name}`}
+      description={t("teams.assignTherapistsDesc")}
       icon={<UserPlus className="w-4 h-4 text-[#7455A4]" />}
       width="max-w-lg"
       footer={
@@ -135,7 +137,7 @@ export function AssignTherapistsSlideOver({
             disabled={isSubmitting}
             className="flex-1 py-2.5 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer disabled:opacity-60"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -146,8 +148,8 @@ export function AssignTherapistsSlideOver({
             {isSubmitting && <Spinner className="w-4 h-4" />}
             <span>
               {isSubmitting
-                ? "Assigning..."
-                : `Assign (${selectedIds.length}) Selected`}
+                ? t("common.saving")
+                : t("teams.assignSelected", { count: selectedIds.length })}
             </span>
           </button>
         </div>
@@ -162,20 +164,20 @@ export function AssignTherapistsSlideOver({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, role, email..."
+              placeholder={t("therapists.searchPlaceholder")}
               className="w-full pl-9 pr-3.5 py-2 border border-[#EAE4F2] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7455A4] focus:border-[#7455A4] text-[#33283D] placeholder-[#7A6F86]"
             />
           </div>
           <div className="flex items-center justify-between text-xs px-0.5">
             <span className="text-[#7A6F86]">
-              {selectedIds.length} of {therapists.length} selected
+              {selectedIds.length} / {therapists.length}
             </span>
             <button
               type="button"
               onClick={handleSelectAllUnassigned}
               className="text-[#7455A4] hover:underline font-medium cursor-pointer"
             >
-              Select all unassigned
+              {t("teams.unassignedOnly")}
             </button>
           </div>
         </div>
@@ -184,27 +186,27 @@ export function AssignTherapistsSlideOver({
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-2">
             <Spinner className="w-6 h-6 text-[#7455A4]" />
-            <span className="text-xs text-[#7A6F86]">Loading therapists...</span>
+            <span className="text-xs text-[#7A6F86]">{t("common.loading")}</span>
           </div>
         ) : filteredTherapists.length === 0 ? (
           <div className="text-center py-10 px-4 bg-[#FAF8FC] border border-[#EAE4F2] rounded-2xl">
             <AlertCircle className="w-7 h-7 text-[#7A6F86] mx-auto mb-2" />
-            <p className="text-sm font-semibold text-[#33283D]">No therapists found</p>
+            <p className="text-sm font-semibold text-[#33283D]">{t("common.noResults")}</p>
             <p className="text-xs text-[#7A6F86] mt-0.5">
-              {search ? "Try adjusting your search terms" : "There are no therapists registered yet."}
+              {search ? t("common.noResults") : t("teams.noAvailableTherapists")}
             </p>
           </div>
         ) : (
           <div className="divide-y divide-[#EAE4F2] border border-[#EAE4F2] rounded-xl overflow-hidden max-h-[380px] overflow-y-auto">
-            {filteredTherapists.map((t) => {
-              const isSelected = selectedIds.includes(t.id);
-              const isAlreadyInThisTeam = t.team_id === team.id;
-              const isOtherTeam = Boolean(t.team_id && t.team_id !== team.id);
+            {filteredTherapists.map((th) => {
+              const isSelected = selectedIds.includes(th.id);
+              const isAlreadyInThisTeam = th.team_id === team.id;
+              const isOtherTeam = Boolean(th.team_id && th.team_id !== team.id);
 
               return (
                 <div
-                  key={t.id}
-                  onClick={() => toggleTherapist(t.id)}
+                  key={th.id}
+                  onClick={() => toggleTherapist(th.id)}
                   className={`p-3.5 flex items-center gap-3 transition-colors cursor-pointer select-none ${
                     isSelected ? "bg-[#F0EAF7]/40" : "hover:bg-[#FAF8FC] bg-white"
                   }`}
@@ -223,24 +225,24 @@ export function AssignTherapistsSlideOver({
                   {/* Therapist Color / Avatar dot */}
                   <div
                     className="w-3 h-3 rounded-full flex-shrink-0 shadow-2xs"
-                    style={{ backgroundColor: t.color || "#7455A4" }}
+                    style={{ backgroundColor: th.color || "#7455A4" }}
                   />
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-semibold text-[#33283D] truncate">
-                        {t.name}
+                        {th.name}
                       </span>
-                      {t.role_tag && (
+                      {th.role_tag && (
                         <span className="px-2 py-0.5 text-[11px] font-medium bg-[#F0EAF7] text-[#7455A4] rounded-md">
-                          {t.role_tag}
+                          {th.role_tag}
                         </span>
                       )}
                     </div>
                     <div className="text-xs text-[#7A6F86] flex items-center gap-2 mt-0.5 truncate">
-                      {t.email && <span>{t.email}</span>}
-                      {t.phone && <span>{t.phone}</span>}
+                      {th.email && <span>{th.email}</span>}
+                      {th.phone && <span>{th.phone}</span>}
                     </div>
                   </div>
 
@@ -248,16 +250,15 @@ export function AssignTherapistsSlideOver({
                   <div className="flex-shrink-0 text-right">
                     {isAlreadyInThisTeam ? (
                       <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                        In this team
+                        {t("teams.active")}
                       </span>
-                    ) : isOtherTeam && t.team ? (
+                    ) : isOtherTeam && th.team ? (
                       <div className="flex flex-col items-end gap-0.5">
-                        <span className="text-[10px] text-[#7A6F86]">Currently in:</span>
-                        <TeamBadge name={t.team.name} color={t.team.color} size="sm" />
+                        <TeamBadge name={th.team.name} color={th.team.color} size="sm" />
                       </div>
                     ) : (
                       <span className="text-[11px] text-[#7A6F86] bg-[#FAF8FC] px-2 py-0.5 rounded-md border border-[#EAE4F2]">
-                        Unassigned
+                        {t("therapists.noTeam")}
                       </span>
                     )}
                   </div>

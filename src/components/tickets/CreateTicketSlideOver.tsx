@@ -6,6 +6,7 @@ import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { apiFetch, ApiError } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { TicketCategory, TicketPriority, TICKET_CATEGORIES } from "@/types";
 import { LifeBuoy } from "lucide-react";
 
@@ -21,6 +22,7 @@ export function CreateTicketSlideOver({
   onCreated,
 }: CreateTicketSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
   const [subject, setSubject] = useState("");
   const [category, setCategory] = useState<TicketCategory>("bug");
   const [priority, setPriority] = useState<TicketPriority>("medium");
@@ -47,13 +49,13 @@ export function CreateTicketSlideOver({
 
     const newErrors: Record<string, string> = {};
     if (!subject.trim()) {
-      newErrors.subject = "Subject is required.";
+      newErrors.subject = t("common.required");
     } else if (subject.length > 255) {
       newErrors.subject = "Subject cannot exceed 255 characters.";
     }
 
     if (!description.trim()) {
-      newErrors.description = "Description is required.";
+      newErrors.description = t("common.required");
     } else if (description.length > 5000) {
       newErrors.description = "Description cannot exceed 5000 characters.";
     }
@@ -75,7 +77,7 @@ export function CreateTicketSlideOver({
         }),
       });
 
-      toast.success("Support ticket created successfully.");
+      toast.success(t("common.success"));
       resetForm();
       onCreated();
       onClose();
@@ -87,7 +89,7 @@ export function CreateTicketSlideOver({
         }
         setErrors(fieldErrors);
       } else {
-        toast.error(err instanceof Error ? err.message : "Failed to create ticket.");
+        toast.error(err instanceof Error ? err.message : t("common.error"));
       }
     } finally {
       setLoading(false);
@@ -98,8 +100,8 @@ export function CreateTicketSlideOver({
     <SlideOver
       open={open}
       onClose={handleClose}
-      title="Create Support Ticket"
-      description="Report a problem, ask a billing question, or request a feature."
+      title={t("tickets.createTitle")}
+      description={t("tickets.createSubtitle")}
       icon={<LifeBuoy className="w-5 h-5 text-[#7455A4]" />}
       width="max-w-xl"
       footer={
@@ -110,7 +112,7 @@ export function CreateTicketSlideOver({
             disabled={loading}
             className="px-4 py-2 text-sm font-medium text-[#7A6F86] hover:text-[#33283D] bg-white border border-[#EAE4F2] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -119,13 +121,13 @@ export function CreateTicketSlideOver({
             className="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5C3E8C] rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
           >
             {loading && <Spinner size="sm" />}
-            <span>Submit Ticket</span>
+            <span>{t("tickets.submitTicket")}</span>
           </button>
         </div>
       }
     >
       <form id="create-ticket-form" onSubmit={handleSubmit} className="space-y-5">
-        <FormField label="Subject" required error={errors.subject}>
+        <FormField label={t("tickets.subject")} required error={errors.subject}>
           <input
             type="text"
             value={subject}
@@ -147,32 +149,32 @@ export function CreateTicketSlideOver({
             >
               {(Object.keys(TICKET_CATEGORIES) as TicketCategory[]).map((cat) => (
                 <option key={cat} value={cat}>
-                  {TICKET_CATEGORIES[cat]}
+                  {t(`tickets.categories.${cat}` as const) || TICKET_CATEGORIES[cat]}
                 </option>
               ))}
             </select>
           </FormField>
 
-          <FormField label="Priority" required error={errors.priority}>
+          <FormField label={t("tickets.priority.label")} required error={errors.priority}>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as TicketPriority)}
               disabled={loading}
               className="w-full px-3.5 py-2 text-sm rounded-xl border border-[#EAE4F2] bg-white text-[#33283D] focus:outline-hidden focus:ring-2 focus:ring-[#7455A4]/20 focus:border-[#7455A4]"
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
+              <option value="low">{t("tickets.priority.low")}</option>
+              <option value="medium">{t("tickets.priority.medium")}</option>
+              <option value="high">{t("tickets.priority.high")}</option>
             </select>
           </FormField>
         </div>
 
-        <FormField label="Description" required error={errors.description}>
+        <FormField label={t("common.description")} required error={errors.description}>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={6}
-            placeholder="Describe what happened, steps to reproduce, or details of your request..."
+            placeholder={t("tickets.replyPlaceholder")}
             maxLength={5000}
             disabled={loading}
             className="w-full px-3.5 py-2 text-sm rounded-xl border border-[#EAE4F2] bg-white text-[#33283D] placeholder:text-[#A195AD] focus:outline-hidden focus:ring-2 focus:ring-[#7455A4]/20 focus:border-[#7455A4] resize-y"

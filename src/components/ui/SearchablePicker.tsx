@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Search, ChevronDown, Check, X } from "lucide-react";
 import { Spinner } from "@/components/ui/Spinner";
+import { useLocale } from "@/i18n";
 
 export interface SearchablePickerProps<T> {
   value: string | number | null;
@@ -37,6 +38,7 @@ export function SearchablePicker<T>({
   className = "",
   required = false,
 }: SearchablePickerProps<T>) {
+  const { t } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [options, setOptions] = useState<T[]>([]);
@@ -305,7 +307,7 @@ export function SearchablePicker<T>({
 
             {!isLoading && displayedOptions.length === 0 && (
               <div className="p-3 text-center text-xs text-[#7A6F86]">
-                No matches found.
+                {t("common.noResults")}
               </div>
             )}
           </div>

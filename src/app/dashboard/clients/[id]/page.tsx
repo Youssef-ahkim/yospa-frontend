@@ -10,6 +10,7 @@ import { useToast } from "@/context/ToastContext";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Spinner } from "@/components/ui/Spinner";
+import { useLocale } from "@/i18n";
 import { ClientReservationHistory } from "@/components/clients/ClientReservationHistory";
 import { ClientEditSlideOver } from "@/components/clients/ClientEditSlideOver";
 import { ClientProfileCard } from "@/components/clients/ClientProfileCard";
@@ -40,6 +41,7 @@ function ClientDetailContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const toast = useToast();
+  const { t } = useLocale();
   const clientId = Number(params?.id);
 
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
@@ -298,7 +300,7 @@ function ClientDetailContent() {
           <Link
             href="/dashboard/clients"
             className="p-2.5 rounded-xl border border-[#EAE4F2] bg-white hover:bg-[#FAF8FC] text-[#33283D] transition-colors cursor-pointer"
-            title="Back to Clients"
+            title={t("common.back")}
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
@@ -307,7 +309,7 @@ function ClientDetailContent() {
               {client.full_name}
             </h1>
             <p className="text-sm text-[#7A6F86] mt-0.5">
-              Client Profile and Appointment History
+              {t("clients.subtitle")}
             </p>
           </div>
         </div>
@@ -318,7 +320,7 @@ function ClientDetailContent() {
             className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#EAE4F2] rounded-xl text-sm font-semibold text-[#33283D] bg-white hover:bg-[#FAF8FC] shadow-xs transition-colors cursor-pointer"
           >
             <Edit3 className="w-4 h-4 text-[#7A6F86]" />
-            Edit Profile
+            {t("clients.editClient")}
           </button>
           {canDelete && (
             <button
@@ -326,7 +328,7 @@ function ClientDetailContent() {
               className="inline-flex items-center gap-2 px-3.5 py-2 border border-red-200 rounded-xl text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 shadow-xs transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
-              Delete
+              {t("common.delete")}
             </button>
           )}
         </div>
@@ -369,13 +371,14 @@ function ClientDetailContent() {
         open={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         onConfirm={handleDeleteClient}
-        title={`Delete Client "${client.full_name}"?`}
-        confirmLabel="Yes, Delete Client"
-        confirmLoadingLabel="Deleting..."
+        title={t("clients.deleteConfirmTitle")}
+        confirmLabel={t("common.delete")}
+        confirmLoadingLabel={t("common.deleting")}
+        cancelLabel={t("common.cancel")}
         isConfirming={isDeleting}
       >
         <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-          Are you sure you want to delete this client? If the client has existing appointments, deletion may be blocked.
+          {t("clients.deleteConfirmMessage")}
         </p>
       </ConfirmDialog>
 
@@ -384,13 +387,14 @@ function ClientDetailContent() {
         open={Boolean(cancelResTarget)}
         onClose={() => setCancelResTarget(null)}
         onConfirm={handleConfirmCancelRes}
-        title="Cancel Appointment?"
-        confirmLabel="Yes, Cancel Appointment"
-        confirmLoadingLabel="Cancelling..."
+        title={t("reservations.cancelReservation")}
+        confirmLabel={t("reservations.cancelReservation")}
+        confirmLoadingLabel={t("common.saving")}
+        cancelLabel={t("common.back")}
         isConfirming={isCancellingRes}
       >
         <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-          Are you sure you want to cancel this appointment? The client will be notified if automatic notifications are enabled.
+          {t("reservations.transitionConfirm", { status: t("reservations.status.cancelled") })}
         </p>
       </ConfirmDialog>
     </div>

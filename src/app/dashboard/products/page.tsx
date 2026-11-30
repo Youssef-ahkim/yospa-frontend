@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Product } from "@/types";
 import { usePermissions } from "@/lib/permissions";
-import { formatCurrency } from "@/lib/currency";
 import { apiFetch, ApiError } from "@/lib/api";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { ProductFormSlideOver } from "@/components/products/ProductFormSlideOver";
@@ -11,6 +10,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Pagination } from "@/components/ui/Pagination";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import {
   Plus,
   Search,
@@ -28,6 +28,7 @@ import {
 export default function ProductsPage() {
   const toast = useToast();
   const { canManageProducts } = usePermissions();
+  const { t, formatCurrency } = useLocale();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [showInactive, setShowInactive] = useState(false);
@@ -217,10 +218,10 @@ export default function ProductsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#33283D] tracking-tight">
-            Products & Inventory
+            {t("products.title")}
           </h1>
           <p className="text-sm text-[#7A6F86] mt-0.5">
-            Manage consumable supplies and retail products, stock levels, and reservation usage.
+            {t("products.subtitle")}
           </p>
         </div>
 
@@ -231,7 +232,7 @@ export default function ProductsPage() {
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] active:scale-[0.99] transition-all duration-150 shadow-xs cursor-pointer w-full sm:w-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Product</span>
+            <span>{t("products.newProduct")}</span>
           </button>
         )}
       </div>
@@ -248,7 +249,7 @@ export default function ProductsPage() {
               setSearchQuery(e.target.value);
               setQueryPage(1);
             }}
-            placeholder="Search by product name..."
+            placeholder={t("products.searchProducts")}
             className="w-full pl-9 pr-9 py-2 text-sm border border-[#EAE4F2] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7455A4] focus:border-[#7455A4] bg-[#FAF8FC] hover:bg-white text-[#33283D] placeholder-[#7A6F86]/60 transition-colors"
           />
           {searchQuery && (
@@ -281,7 +282,7 @@ export default function ProductsPage() {
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
-            <span>Low Stock Only</span>
+            <span>{t("products.lowStock")}</span>
           </button>
 
           <button
@@ -297,7 +298,7 @@ export default function ProductsPage() {
             }`}
           >
             <Filter className="w-3.5 h-3.5" />
-            <span>Show Inactive</span>
+            <span>{t("therapists.showInactive")}</span>
           </button>
         </div>
       </div>
@@ -355,12 +356,12 @@ export default function ProductsPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#EAE4F2] bg-[#FAF8FC] text-[11px] font-bold text-[#7A6F86] uppercase tracking-wider">
-                    <th className="px-5 py-3.5">Product</th>
-                    <th className="px-4 py-3.5">Unit</th>
-                    <th className="px-4 py-3.5">Price</th>
-                    <th className="px-4 py-3.5">Stock Level</th>
-                    <th className="px-4 py-3.5">Status</th>
-                    {canManageProducts && <th className="px-5 py-3.5 text-right">Actions</th>}
+                    <th className="px-5 py-3.5">{t("products.productName")}</th>
+                    <th className="px-4 py-3.5">{t("products.unit")}</th>
+                    <th className="px-4 py-3.5">{t("products.price")}</th>
+                    <th className="px-4 py-3.5">{t("products.stockQuantity")}</th>
+                    <th className="px-4 py-3.5">{t("common.status")}</th>
+                    {canManageProducts && <th className="px-5 py-3.5 text-right">{t("common.actions")}</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EAE4F2] text-sm text-[#33283D]">
@@ -393,12 +394,12 @@ export default function ProductsPage() {
                           {isOutOfStock ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                              Out of stock
+                              {t("products.outOfStock")}
                             </span>
                           ) : isLowStock ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                              Low: {product.stock_quantity} {product.unit}
+                              {t("products.lowStock")}: {product.stock_quantity} {product.unit}
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -420,7 +421,7 @@ export default function ProductsPage() {
                                 product.is_active ? "bg-emerald-500" : "bg-gray-400"
                               }`}
                             />
-                            {product.is_active ? "Active" : "Inactive"}
+                            {product.is_active ? t("common.active") : t("common.inactive")}
                           </span>
                         </td>
                         {canManageProducts && (
@@ -495,15 +496,15 @@ export default function ProductsPage() {
                     <div className="flex items-center gap-2">
                       {isOutOfStock ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                          Out of stock
+                          {t("products.outOfStock")}
                         </span>
                       ) : isLowStock ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                          Low: {product.stock_quantity} {product.unit}
+                          {t("products.lowStock")}: {product.stock_quantity} {product.unit}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          Stock: {product.stock_quantity} {product.unit}
+                          {product.stock_quantity} {product.unit}
                         </span>
                       )}
 
@@ -514,7 +515,7 @@ export default function ProductsPage() {
                             : "bg-gray-100 text-gray-600 border-gray-200"
                         }`}
                       >
-                        {product.is_active ? "Active" : "Inactive"}
+                        {product.is_active ? t("common.active") : t("common.inactive")}
                       </span>
                     </div>
 
@@ -583,15 +584,11 @@ export default function ProductsPage() {
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete Product"
-        description={
-          deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
-            : ""
-        }
-        confirmLabel="Delete Product"
-        confirmLoadingLabel="Deleting..."
-        cancelLabel="Cancel"
+        title={t("products.deleteConfirmTitle")}
+        description={t("products.deleteConfirmMessage")}
+        confirmLabel={t("common.delete")}
+        confirmLoadingLabel={t("common.deleting")}
+        cancelLabel={t("common.cancel")}
         confirmClassName="bg-red-600 hover:bg-red-700 text-white"
         isConfirming={isDeleting}
         onConfirm={handleConfirmDelete}
@@ -601,15 +598,11 @@ export default function ProductsPage() {
       {/* 409 Conflict Dialog: Offer to deactivate instead */}
       <ConfirmDialog
         open={Boolean(deactivateTarget)}
-        title="Cannot Delete Product"
-        description={
-          deactivateTarget
-            ? `"${deactivateTarget.name}" is attached to existing client reservations and cannot be deleted. Would you like to deactivate it instead so it is no longer selectable?`
-            : ""
-        }
-        confirmLabel="Deactivate Product"
-        confirmLoadingLabel="Deactivating..."
-        cancelLabel="Keep Active"
+        title={t("common.deactivate")}
+        description={t("services.activeDesc")}
+        confirmLabel={t("common.deactivate")}
+        confirmLoadingLabel={t("common.saving")}
+        cancelLabel={t("common.cancel")}
         confirmClassName="bg-[#7455A4] hover:bg-[#5E4387] text-white"
         isConfirming={isDeactivating}
         onConfirm={handleConfirmDeactivate}

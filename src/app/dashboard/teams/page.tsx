@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api";
 import { Team, Therapist } from "@/types";
 import { usePermissions } from "@/lib/permissions";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { TeamBadge, TEAM_COLORS } from "@/components/teams/TeamBadge";
 import { TeamFormSlideOver } from "@/components/teams/TeamFormSlideOver";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -45,6 +46,7 @@ function TeamsContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { canManageTeams } = usePermissions();
+  const { t } = useLocale();
 
   const searchParam = searchParams.get("search") || "";
   const showInactive = searchParams.get("all") === "1";
@@ -114,7 +116,7 @@ function TeamsContent() {
         }
       } catch (err: unknown) {
         if (!ignore) {
-          setError(err instanceof Error ? err.message : "Failed to load teams data.");
+          setError(err instanceof Error ? err.message : t("common.error"));
           setIsLoading(false);
         }
       }
@@ -125,7 +127,7 @@ function TeamsContent() {
     return () => {
       ignore = true;
     };
-  }, [showInactive, searchParam, reloadToken]);
+  }, [showInactive, searchParam, reloadToken, t]);
 
   const unassignedCount = useMemo(() => {
     return allTherapists.filter((t) => !t.team_id).length;
@@ -148,11 +150,11 @@ function TeamsContent() {
       const res = await apiFetch<{ message: string }>(`/teams/${deleteTarget.id}`, {
         method: "DELETE",
       });
-      toast.success(res.message || `Team "${deleteTarget.name}" deleted. Therapists were unassigned.`);
+      toast.success(res.message || t("common.success"));
       setDeleteTarget(null);
       refreshData();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete team.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setIsDeleting(false);
     }
@@ -164,13 +166,13 @@ function TeamsContent() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-[#33283D]">Teams & Departments</h1>
+            <h1 className="text-2xl font-bold text-[#33283D]">{t("teams.title")}</h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F0EAF7] text-[#7455A4] border border-[#C9B8E2]/50">
-              {teams.length} {teams.length === 1 ? "team" : "teams"}
+              {teams.length === 1 ? t("teams.teamCount", { count: 1 }) : t("teams.teamsCount", { count: teams.length })}
             </span>
           </div>
           <p className="text-sm text-[#7A6F86] mt-1">
-            Organize practitioners into specialized departments (Coiffure, Massage, Hammam, etc.)
+            {t("teams.subtitle")}
           </p>
         </div>
 
@@ -180,7 +182,7 @@ function TeamsContent() {
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>New Team</span>
+            <span>{t("teams.newTeam")}</span>
           </button>
         )}
       </div>
@@ -199,7 +201,7 @@ function TeamsContent() {
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search teams by name or description..."
+            placeholder={t("teams.searchPlaceholder")}
             className="w-full pl-9 pr-8 py-2 text-sm border border-[#EAE4F2] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7455A4] focus:border-[#7455A4] text-[#33283D] placeholder-[#7A6F86]"
           />
           {searchInput && (
@@ -224,7 +226,7 @@ function TeamsContent() {
               onChange={(e) => updateQuery({ all: e.target.checked ? "1" : null })}
               className="rounded border-[#C9B8E2] text-[#7455A4] focus:ring-[#7455A4]"
             />
-            <span>Show inactive teams</span>
+            <span>{t("teams.showInactive")}</span>
           </label>
         </div>
       </div>
@@ -241,7 +243,7 @@ function TeamsContent() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-100 hover:bg-red-200 rounded-lg text-xs font-semibold cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Retry
+            {t("common.retry")}
           </button>
         </div>
       )}
@@ -250,7 +252,7 @@ function TeamsContent() {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-3">
           <Spinner className="w-8 h-8 text-[#7455A4]" />
-          <p className="text-sm text-[#7A6F86]">Loading departments & teams...</p>
+          <p className="text-sm text-[#7A6F86]">{t("common.loading")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -262,27 +264,27 @@ function TeamsContent() {
                   <UserCheck className="w-5 h-5" />
                 </div>
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-[#7455A4] border border-[#C9B8E2]">
-                  Directory
+                  {t("teams.directory")}
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-[#33283D] mt-3">All Therapists</h2>
+              <h2 className="text-lg font-bold text-[#33283D] mt-3">{t("therapists.title")}</h2>
               <p className="text-xs text-[#7A6F86] mt-1 line-clamp-2">
-                Browse the complete directory of therapists across all departments or assign unassigned staff.
+                {t("teams.allTherapistsShortcut")}
               </p>
             </div>
 
             <div className="mt-5 pt-4 border-t border-[#EAE4F2]/80 flex items-center justify-between">
               <div className="text-xs">
-                <span className="font-semibold text-[#33283D]">{allTherapists.length}</span> total
+                <span className="font-semibold text-[#33283D]">{allTherapists.length}</span> {t("teams.totalCount", { count: allTherapists.length })}
                 {unassignedCount > 0 && (
-                  <span className="ml-2 text-amber-600 font-medium">({unassignedCount} unassigned)</span>
+                  <span className="ml-2 text-amber-600 font-medium">{t("teams.unassigned", { count: unassignedCount })}</span>
                 )}
               </div>
               <Link
                 href="/dashboard/therapists"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#7455A4] group-hover:translate-x-0.5 transition-transform"
               >
-                <span>View All</span>
+                <span>{t("teams.viewAll")}</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
@@ -309,7 +311,7 @@ function TeamsContent() {
                     <div className="flex items-center gap-1.5">
                       {!team.is_active && (
                         <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-                          Inactive
+                          {t("teams.inactive")}
                         </span>
                       )}
                       {canManageTeams && (
@@ -317,7 +319,7 @@ function TeamsContent() {
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(team)}
-                            title="Edit Team"
+                            title={t("teams.editTeam")}
                             className="p-1 text-[#7A6F86] hover:text-[#7455A4] hover:bg-[#FAF8FC] rounded-lg transition-colors cursor-pointer"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -325,7 +327,7 @@ function TeamsContent() {
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(team)}
-                            title="Delete Team"
+                            title={t("common.delete")}
                             className="p-1 text-[#7A6F86] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -344,7 +346,7 @@ function TeamsContent() {
                       {team.name}
                     </Link>
                     <p className="text-xs text-[#7A6F86] mt-1 line-clamp-2">
-                      {team.description || "No specific department notes provided."}
+                      {team.description || t("teams.noNotes")}
                     </p>
                   </div>
 
@@ -353,7 +355,7 @@ function TeamsContent() {
                     <div className="flex items-center gap-1.5 text-xs text-[#7A6F86]">
                       <UsersRound className="w-3.5 h-3.5 text-[#7455A4]" />
                       <span>
-                        <strong className="text-[#33283D] font-semibold">{activeCount}</strong> active
+                        <strong className="text-[#33283D] font-semibold">{activeCount}</strong> {t("teams.active")}
                         {totalCount !== activeCount && (
                           <span className="text-[11px] text-[#7A6F86]"> / {totalCount} total</span>
                         )}
@@ -364,7 +366,7 @@ function TeamsContent() {
                       href={`/dashboard/teams/${team.id}`}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#7455A4] hover:text-[#5E4387] group-hover:translate-x-0.5 transition-transform"
                     >
-                      <span>Manage</span>
+                      <span>{t("teams.manageTeam")}</span>
                       <ChevronRight className="w-4 h-4" />
                     </Link>
                   </div>
@@ -382,12 +384,12 @@ function TeamsContent() {
             <UsersRound className="w-7 h-7" />
           </div>
           <h3 className="text-lg font-bold text-[#33283D]">
-            {searchParam ? "No teams match your search" : "No teams created yet"}
+            {searchParam ? t("common.noResults") : t("teams.emptyTitle")}
           </h3>
           <p className="text-sm text-[#7A6F86] max-w-md mx-auto mt-1 mb-6">
             {searchParam
-              ? `No teams found matching "${searchParam}". Clear the search to see all teams.`
-              : "Group your practitioners into departments like Coiffure, Massage Femmes, Hammam, and Ménage to streamline bookings and scheduling."}
+              ? t("common.noResults")
+              : t("teams.emptyDesc")}
           </p>
 
           {canManageTeams && (
@@ -397,14 +399,14 @@ function TeamsContent() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>Create Your First Team</span>
+                <span>{t("teams.createFirstTeam")}</span>
               </button>
 
               {!searchParam && (
                 <div className="pt-4 border-t border-[#EAE4F2] max-w-sm mx-auto">
                   <p className="text-xs text-[#7A6F86] mb-2 font-medium flex items-center justify-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#7455A4]" />
-                    <span>Popular department setups:</span>
+                    <span>{t("teams.suggestions")}</span>
                   </p>
                   <div className="flex flex-wrap gap-2 justify-center">
                     {["Coiffure", "Massage Femmes", "Hammam", "Ménage Femmes"].map((sug) => (
@@ -438,13 +440,14 @@ function TeamsContent() {
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title={`Delete Team "${deleteTarget?.name}"?`}
-        confirmLabel="Delete Team"
-        confirmLoadingLabel="Deleting..."
+        title={t("teams.deleteConfirmTitle", { name: deleteTarget?.name || "" })}
+        confirmLabel={t("common.delete")}
+        confirmLoadingLabel={t("common.deleting")}
+        cancelLabel={t("common.cancel")}
         isConfirming={isDeleting}
       >
         <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-          Are you sure you want to delete this team? All assigned therapists will become unassigned, but their accounts and appointment records will NOT be deleted.
+          {t("teams.deleteConfirmMessage", { name: deleteTarget?.name || "" })}
         </p>
       </ConfirmDialog>
     </div>

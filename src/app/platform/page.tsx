@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { apiFetch, ApiError } from "@/lib/api";
 import { PlatformStats, PlatformSpa } from "@/types";
+import { useLocale } from "@/i18n";
 import {
   Building2,
   Users,
@@ -21,6 +22,8 @@ import { CreateSpaSlideOver } from "@/components/platform/CreateSpaSlideOver";
 type StatusFilter = "all" | "active" | "suspended";
 
 export default function PlatformSpasPage() {
+  const { t, formatDate } = useLocale();
+
   // Stats state
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
@@ -122,13 +125,13 @@ export default function PlatformSpasPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-[#1A1626] tracking-tight">Platform Spas</h1>
+            <h1 className="text-2xl font-bold text-[#1A1626] tracking-tight">{t("platform.spas")}</h1>
             <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-purple-100 text-[#7455A4] border border-[#C9B8E2]/50">
               Multi-tenant
             </span>
           </div>
           <p className="text-sm text-[#7A6F86] mt-0.5">
-            Manage all tenant spas, view system-wide stats, and provision tenant owners
+            {t("platform.title")}
           </p>
         </div>
         <button
@@ -136,7 +139,7 @@ export default function PlatformSpasPage() {
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#63478e] shadow-sm transition-all cursor-pointer min-h-[40px] self-start sm:self-auto"
         >
           <Plus size={16} />
-          <span>New Spa</span>
+          <span>{t("platform.newSpa")}</span>
         </button>
       </div>
 
@@ -177,12 +180,12 @@ export default function PlatformSpasPage() {
             <div className="mt-2 flex items-center gap-2 text-xs text-[#7A6F86]">
               <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                {stats?.spas.active ?? 0} active
+                {stats?.spas.active ?? 0} {t("common.active")}
               </span>
               <span>·</span>
               <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                {stats?.spas.suspended ?? 0} suspended
+                {stats?.spas.suspended ?? 0} {t("platform.status.suspended")}
               </span>
             </div>
           </div>
@@ -371,23 +374,17 @@ export default function PlatformSpasPage() {
               <thead className="bg-[#FAF8FC] border-b border-[#EAE4F2] text-[#7A6F86] font-semibold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="px-6 py-3.5">Spa Name & Slug</th>
-                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-4 py-3.5">{t("common.status")}</th>
                   <th className="px-4 py-3.5">Owner(s)</th>
                   <th className="px-4 py-3.5">Counts</th>
-                  <th className="px-4 py-3.5">Created</th>
-                  <th className="px-6 py-3.5 text-right">Action</th>
+                  <th className="px-4 py-3.5">{t("common.date")}</th>
+                  <th className="px-6 py-3.5 text-right">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAE4F2]/60">
                 {spas.map((spa) => {
                   const isActive = spa.status === "active";
-                  const createdFormatted = spa.created_at
-                    ? new Date(spa.created_at).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })
-                    : "—";
+                  const createdFormatted = formatDate(spa.created_at);
 
                   return (
                     <tr
@@ -416,7 +413,7 @@ export default function PlatformSpasPage() {
                               isActive ? "bg-emerald-500" : "bg-amber-500"
                             }`}
                           />
-                          {isActive ? "Active" : "Suspended"}
+                          {isActive ? t("common.active") : t("platform.status.suspended")}
                         </span>
                       </td>
 
@@ -458,7 +455,7 @@ export default function PlatformSpasPage() {
                           href={`/platform/spas/${spa.id}`}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8EE] transition-colors cursor-pointer min-h-[36px]"
                         >
-                          <span>Manage</span>
+                          <span>{t("teams.manageTeam")}</span>
                           <ChevronRight size={14} />
                         </Link>
                       </td>
@@ -473,13 +470,7 @@ export default function PlatformSpasPage() {
           <div className="md:hidden divide-y divide-[#EAE4F2]/70">
             {spas.map((spa) => {
               const isActive = spa.status === "active";
-              const createdFormatted = spa.created_at
-                ? new Date(spa.created_at).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })
-                : "—";
+              const createdFormatted = formatDate(spa.created_at);
 
               return (
                 <div key={spa.id} className="p-4 space-y-3">
@@ -500,7 +491,7 @@ export default function PlatformSpasPage() {
                           isActive ? "bg-emerald-500" : "bg-amber-500"
                         }`}
                       />
-                      {isActive ? "Active" : "Suspended"}
+                      {isActive ? t("common.active") : t("platform.status.suspended")}
                     </span>
                   </div>
 
@@ -532,7 +523,7 @@ export default function PlatformSpasPage() {
                       href={`/platform/spas/${spa.id}`}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8EE] transition-colors cursor-pointer min-h-[40px]"
                     >
-                      <span>Manage</span>
+                      <span>{t("teams.manageTeam")}</span>
                       <ChevronRight size={14} />
                     </Link>
                   </div>

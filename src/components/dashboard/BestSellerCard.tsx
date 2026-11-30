@@ -2,10 +2,10 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Sparkles, ArrowUpRight, AlertCircle, RotateCcw } from "lucide-react";
-import { formatCurrency } from "@/lib/currency";
+import { ChevronLeft, ChevronRight, Sparkles, AlertCircle, RotateCcw, ArrowUpRight } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { BestSellerService, SalesReportRange } from "@/types";
+import { useLocale } from "@/i18n";
 
 interface BestSellerCardProps {
   range: SalesReportRange;
@@ -13,6 +13,7 @@ interface BestSellerCardProps {
 }
 
 export function BestSellerCard({ range, canSeeRevenue }: BestSellerCardProps) {
+  const { t, formatCurrency } = useLocale();
   const [services, setServices] = useState<BestSellerService[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -52,21 +53,21 @@ export function BestSellerCard({ range, canSeeRevenue }: BestSellerCardProps) {
 
   const rangeLabel =
     range === "1d"
-      ? "today"
+      ? t("dashboard.rangeToday")
       : range === "7d"
-      ? "this week"
+      ? t("dashboard.rangeWeek")
       : range === "30d"
-      ? "this month"
-      : "this year";
+      ? t("dashboard.rangeMonth")
+      : t("dashboard.rangeYear");
 
   return (
     <div className="lg:col-span-4 bg-white rounded-3xl p-6 border border-[#EAE4F2] shadow-xs flex flex-col justify-between space-y-6 min-w-0">
       <div>
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-bold text-[#33283D]">Top Services 🎉</h3>
+          <h3 className="text-lg font-bold text-[#33283D]">{t("dashboard.topServices")} 🎉</h3>
         </div>
         <p className="text-xs text-[#7A6F86] mt-1 leading-relaxed">
-          Your spa services with the highest completed bookings {rangeLabel}
+          {t("dashboard.topServicesSubtitle", { range: rangeLabel })}
         </p>
       </div>
 
@@ -86,7 +87,7 @@ export function BestSellerCard({ range, canSeeRevenue }: BestSellerCardProps) {
             className="inline-flex items-center gap-1 px-3 py-1 bg-red-600 text-white rounded-lg text-xs font-semibold hover:bg-red-700 transition-colors cursor-pointer mt-1"
           >
             <RotateCcw className="w-3 h-3" />
-            Retry
+            {t("common.retry")}
           </button>
         </div>
       ) : !currentService ? (
@@ -94,9 +95,9 @@ export function BestSellerCard({ range, canSeeRevenue }: BestSellerCardProps) {
           <div className="w-12 h-12 rounded-2xl bg-white border border-[#EAE4F2] flex items-center justify-center shadow-xs">
             <Sparkles className="w-5 h-5 text-[#9275BC] opacity-60" />
           </div>
-          <p className="text-xs font-bold text-[#33283D]">No completed services</p>
+          <p className="text-xs font-bold text-[#33283D]">{t("dashboard.noCompletedServices")}</p>
           <p className="text-[11px] text-[#7A6F86] max-w-[200px]">
-            Services completed in this date range will be showcased here.
+            {t("dashboard.noCompletedServicesDesc")}
           </p>
         </div>
       ) : (
@@ -143,7 +144,7 @@ export function BestSellerCard({ range, canSeeRevenue }: BestSellerCardProps) {
             {currentService.name}
           </h4>
           <p className="text-xs text-[#7A6F86] mt-1 font-medium">
-            {currentService.count} booked
+            {t("dashboard.bookedCount", { count: currentService.count })}
             {canSeeRevenue && currentService.revenue !== null ? (
               <span> · {formatCurrency(currentService.revenue)}</span>
             ) : null}
@@ -156,7 +157,7 @@ export function BestSellerCard({ range, canSeeRevenue }: BestSellerCardProps) {
         href="/dashboard/reservations"
         className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-[#7455A4] to-[#9275BC] text-white text-xs font-bold rounded-2xl shadow-md shadow-[#7455A4]/20 hover:opacity-95 transition-all cursor-pointer"
       >
-        <span>View Reservations</span>
+        <span>{t("nav.reservations")}</span>
         <ArrowUpRight className="w-4 h-4" />
       </Link>
     </div>

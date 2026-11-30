@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Spinner } from "./Spinner";
+import { useLocale } from "@/i18n";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -26,13 +27,16 @@ export function ConfirmDialog({
   title,
   description,
   children,
-  confirmLabel = "Confirm",
+  confirmLabel,
   confirmLoadingLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   confirmClassName = "bg-red-600 hover:bg-red-700 text-white",
   isConfirming = false,
   confirmDisabled = false,
 }: ConfirmDialogProps) {
+  const { t } = useLocale();
+  const finalConfirmLabel = confirmLabel || t("common.confirm");
+  const finalCancelLabel = cancelLabel || t("common.cancel");
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -133,7 +137,7 @@ export function ConfirmDialog({
             onClick={onClose}
             className="flex-1 py-2 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer"
           >
-            {cancelLabel}
+            {finalCancelLabel}
           </button>
           <button
             type="button"
@@ -142,7 +146,7 @@ export function ConfirmDialog({
             className={`flex-1 py-2 px-4 font-medium text-sm rounded-lg shadow-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer ${confirmClassName}`}
           >
             {isConfirming && <Spinner className="w-4 h-4" />}
-            {isConfirming ? (confirmLoadingLabel || confirmLabel) : confirmLabel}
+            {isConfirming ? (confirmLoadingLabel || finalConfirmLabel) : finalConfirmLabel}
           </button>
         </div>
       </div>

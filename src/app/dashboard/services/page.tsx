@@ -4,10 +4,10 @@ import { useEffect, useState, useMemo } from "react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { Service } from "@/types";
 import { usePermissions } from "@/lib/permissions";
-import { formatCurrency } from "@/lib/currency";
 import { ServiceFormSlideOver } from "@/components/services/ServiceFormSlideOver";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import {
   Plus,
   Search,
@@ -26,6 +26,7 @@ type StatusFilter = "all" | "active" | "inactive";
 export default function ServicesPage() {
   const toast = useToast();
   const { canManageServices } = usePermissions();
+  const { t, formatCurrency } = useLocale();
 
   const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -226,9 +227,9 @@ export default function ServicesPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">Services</h1>
+          <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">{t("services.title")}</h1>
           <p className="text-sm text-[#7A6F86] mt-0.5">
-            Manage your spa treatments, durations, pricing, and availability
+            {t("services.subtitle")}
           </p>
         </div>
         {canManageServices && (
@@ -238,7 +239,7 @@ export default function ServicesPage() {
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white font-semibold text-sm rounded-xl shadow-xs transition-all duration-200 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>New service</span>
+            <span>{t("services.newService")}</span>
           </button>
         )}
       </div>
@@ -250,7 +251,7 @@ export default function ServicesPage() {
           <Search className="w-4 h-4 text-[#7A6F86] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search services by name..."
+            placeholder={t("services.searchServices")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-9 py-2.5 border border-[#EAE4F2] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7455A4] focus:border-[#7455A4] text-sm bg-white shadow-xs hover:border-[#C9B8E2] text-[#33283D] placeholder-[#7A6F86]/60 transition-colors"
@@ -271,9 +272,9 @@ export default function ServicesPage() {
         <div className="flex items-center gap-1.5 p-1 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl self-start sm:self-auto">
           {(
             [
-              { id: "all", label: "All", count: counts.all },
-              { id: "active", label: "Active", count: counts.active },
-              { id: "inactive", label: "Inactive", count: counts.inactive },
+              { id: "all", label: t("common.all"), count: counts.all },
+              { id: "active", label: t("common.active"), count: counts.active },
+              { id: "inactive", label: t("common.inactive"), count: counts.inactive },
             ] as const
           ).map((tab) => {
             const isActive = statusFilter === tab.id;
@@ -391,11 +392,11 @@ export default function ServicesPage() {
             <table className="min-w-full divide-y divide-[#EAE4F2] text-left text-xs">
               <thead className="bg-[#FAF8FC]">
                 <tr className="text-[11px] font-semibold text-[#7A6F86] uppercase tracking-wider">
-                  <th className="px-6 py-3.5">Service</th>
-                  <th className="px-6 py-3.5">Duration</th>
-                  <th className="px-6 py-3.5">Price</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  {canManageServices && <th className="px-6 py-3.5 text-right">Actions</th>}
+                  <th className="px-6 py-3.5">{t("reservations.service")}</th>
+                  <th className="px-6 py-3.5">{t("services.durationMinutes")}</th>
+                  <th className="px-6 py-3.5">{t("dashboard.price")}</th>
+                  <th className="px-6 py-3.5">{t("common.status")}</th>
+                  {canManageServices && <th className="px-6 py-3.5 text-right">{t("common.actions")}</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#FAF8FC] bg-white">
@@ -472,7 +473,7 @@ export default function ServicesPage() {
                               service.is_active ? "bg-[#91A68D]" : "bg-gray-400"
                             }`}
                           />
-                          <span>{service.is_active ? "Active" : "Inactive"}</span>
+                          <span>{service.is_active ? t("common.active") : t("common.inactive")}</span>
                         </span>
                       </td>
 
@@ -485,7 +486,7 @@ export default function ServicesPage() {
                               type="button"
                               disabled={isInFlight}
                               onClick={() => handleToggleActive(service)}
-                              title={service.is_active ? "Deactivate service" : "Activate service"}
+                              title={service.is_active ? t("common.deactivate") : t("common.activate")}
                               className={`p-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                                 service.is_active
                                   ? "border-[#EAE4F2] text-[#7A6F86] hover:text-amber-700 hover:bg-amber-50 hover:border-amber-200"
@@ -503,7 +504,7 @@ export default function ServicesPage() {
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
-                              <span>Edit</span>
+                              <span>{t("common.edit")}</span>
                             </button>
 
                             {/* Delete */}
@@ -512,7 +513,7 @@ export default function ServicesPage() {
                               disabled={isInFlight}
                               onClick={() => setDeleteTarget(service)}
                               className="p-1.5 rounded-lg text-xs font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                              title="Delete service"
+                              title={t("common.delete")}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -662,10 +663,10 @@ export default function ServicesPage() {
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title={`Delete "${deleteTarget?.name}"?`}
-        description="Are you sure you want to delete this service? This action cannot be undone."
-        confirmLabel="Delete Service"
-        confirmLoadingLabel="Deleting..."
+        title={t("services.deleteConfirmTitle")}
+        description={t("services.deleteConfirmMessage")}
+        confirmLabel={t("common.delete")}
+        confirmLoadingLabel={t("common.deleting")}
         isConfirming={isDeleting}
         confirmClassName="bg-red-600 hover:bg-red-700 text-white"
       />
@@ -675,14 +676,10 @@ export default function ServicesPage() {
         open={Boolean(deactivateTarget)}
         onClose={() => setDeactivateTarget(null)}
         onConfirm={handleConfirmDeactivateInstead}
-        title="Deactivate instead?"
-        description={
-          <span>
-            <strong>&ldquo;{deactivateTarget?.name}&rdquo;</strong> has existing reservations and cannot be permanently deleted. Would you like to deactivate it so it no longer appears for new bookings?
-          </span>
-        }
-        confirmLabel="Deactivate Service"
-        confirmLoadingLabel="Deactivating..."
+        title={t("common.deactivate")}
+        description={t("services.activeDesc")}
+        confirmLabel={t("common.deactivate")}
+        confirmLoadingLabel={t("common.saving")}
         isConfirming={isDeactivating}
         confirmClassName="bg-amber-600 hover:bg-amber-700 text-white"
       />

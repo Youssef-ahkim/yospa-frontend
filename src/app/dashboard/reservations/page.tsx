@@ -28,9 +28,11 @@ import { Pagination } from "@/components/ui/Pagination";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
+import { useLocale } from "@/i18n";
 
 function ReservationsContent() {
   const toast = useToast();
+  const { t } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -260,11 +262,11 @@ function ReservationsContent() {
   );
 
   const statusTabs: { label: string; value: "all" | ReservationStatus }[] = [
-    { label: "All", value: "all" },
-    { label: "Pending", value: "pending" },
-    { label: "Confirmed", value: "confirmed" },
-    { label: "Completed", value: "completed" },
-    { label: "Cancelled", value: "cancelled" },
+    { label: t("reservations.status.all"), value: "all" },
+    { label: t("reservations.status.pending"), value: "pending" },
+    { label: t("reservations.status.confirmed"), value: "confirmed" },
+    { label: t("reservations.status.completed"), value: "completed" },
+    { label: t("reservations.status.cancelled"), value: "cancelled" },
   ];
 
   return (
@@ -272,9 +274,9 @@ function ReservationsContent() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">Reservations</h1>
+          <h1 className="text-2xl font-extrabold text-[#33283D] tracking-tight">{t("reservations.title")}</h1>
           <p className="text-sm text-[#7A6F86] mt-0.5">
-            Manage your schedule, bookings, and appointment statuses.
+            {t("reservations.subtitle")}
           </p>
         </div>
 
@@ -290,7 +292,7 @@ function ReservationsContent() {
               }`}
             >
               <List className="w-3.5 h-3.5" />
-              <span>List</span>
+              <span>{t("reservations.listView")}</span>
             </button>
             <button
               onClick={() => setActiveView("calendar")}
@@ -301,7 +303,7 @@ function ReservationsContent() {
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
-              <span>Calendar</span>
+              <span>{t("reservations.calendarView")}</span>
             </button>
           </div>
 
@@ -310,7 +312,7 @@ function ReservationsContent() {
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>New Reservation</span>
+            <span>{t("reservations.newReservation")}</span>
           </button>
         </div>
       </div>
@@ -361,7 +363,7 @@ function ReservationsContent() {
                     setSearchInput(val);
                     updateQuery({ search: val || null, page: 1 });
                   }}
-                  placeholder="Search client name or phone..."
+                  placeholder={t("clients.searchClients")}
                   className="w-full pl-9 pr-8 py-2 text-sm border border-[#EAE4F2] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7455A4] focus:border-[#7455A4] bg-white text-[#33283D] placeholder-[#7A6F86]/60 transition-colors"
                 />
                 {searchInput && (
@@ -385,10 +387,10 @@ function ReservationsContent() {
                   onChange={(e) => updateQuery({ therapist_id: e.target.value, page: 1 })}
                   className="w-full px-3 py-2 text-xs border border-[#EAE4F2] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7455A4] bg-white text-[#33283D]"
                 >
-                  <option value="all">All Therapists</option>
-                  {therapists.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name} {!t.is_active ? "(inactive)" : ""}
+                  <option value="all">{t("reservations.allTherapists")}</option>
+                  {therapists.map((th) => (
+                    <option key={th.id} value={th.id}>
+                      {th.name} {!th.is_active ? `(${t("common.inactive")})` : ""}
                     </option>
                   ))}
                 </select>
@@ -450,7 +452,7 @@ function ReservationsContent() {
             {!isDateRangeValid && (
               <p className="text-xs text-red-600 flex items-center gap-1">
                 <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>Start date must be on or before end date.</span>
+                <span>{t("reservations.invalidDateRange")}</span>
               </p>
             )}
 
@@ -515,27 +517,23 @@ function ReservationsContent() {
         open={!!cancelTarget}
         onClose={() => setCancelTarget(null)}
         onConfirm={handleConfirmCancel}
-        title="Cancel Reservation?"
-        confirmLabel="Cancel Reservation"
-        confirmLoadingLabel="Cancelling..."
-        cancelLabel="Keep Reservation"
+        title={t("reservations.cancelReservation")}
+        confirmLabel={t("reservations.cancelReservation")}
+        confirmLoadingLabel={t("common.saving")}
+        cancelLabel={t("common.back")}
         isConfirming={isCancelling}
       >
         {cancelTarget && (
           <>
             <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-              Are you sure you want to cancel the appointment for{" "}
-              <strong className="text-gray-900">
-                {cancelTarget.client?.full_name || "this client"}
-              </strong>
-              ?
+              {t("reservations.transitionConfirm", { status: t("reservations.status.cancelled") })}
             </p>
             <div className="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs space-y-1 text-gray-600">
               <p>
-                <strong>Service:</strong> {cancelTarget.service?.name || "General Service"}
+                <strong>{t("reservations.service")}:</strong> {cancelTarget.service?.name || "—"}
               </p>
               <p>
-                <strong>Date:</strong>{" "}
+                <strong>{t("common.date")}:</strong>{" "}
                 {cancelTarget.start_time ? new Date(cancelTarget.start_time).toLocaleString() : "N/A"}
               </p>
             </div>
@@ -548,27 +546,23 @@ function ReservationsContent() {
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title="Delete Reservation?"
-        confirmLabel="Delete Reservation"
-        confirmLoadingLabel="Deleting..."
-        cancelLabel="Keep Reservation"
+        title={t("reservations.deleteConfirmTitle")}
+        confirmLabel={t("common.delete")}
+        confirmLoadingLabel={t("common.deleting")}
+        cancelLabel={t("common.cancel")}
         isConfirming={isDeleting}
       >
         {deleteTarget && (
           <>
             <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-              Are you sure you want to permanently delete this reservation for{" "}
-              <strong className="text-gray-900">
-                {deleteTarget.client?.full_name || "this client"}
-              </strong>
-              ? This action cannot be undone.
+              {t("reservations.deleteConfirmMessage")}
             </p>
             <div className="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs space-y-1 text-gray-600">
               <p>
-                <strong>Service:</strong> {deleteTarget.service?.name || "General Service"}
+                <strong>{t("reservations.service")}:</strong> {deleteTarget.service?.name || "—"}
               </p>
               <p>
-                <strong>Date & Time:</strong>{" "}
+                <strong>{t("common.date")}:</strong>{" "}
                 {deleteTarget.start_time
                   ? new Date(deleteTarget.start_time).toLocaleString()
                   : "N/A"}

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { PlatformAuditLog } from "@/types";
+import { useLocale } from "@/i18n";
 import {
   ShieldAlert,
   Search,
@@ -74,6 +75,7 @@ function formatMeta(meta?: Record<string, unknown> | null) {
 }
 
 export default function PlatformAuditPage() {
+  const { t } = useLocale();
   const [logs, setLogs] = useState<PlatformAuditLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -148,7 +150,7 @@ export default function PlatformAuditPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-[#1A1626] tracking-tight">Platform Audit Logs</h1>
+            <h1 className="text-2xl font-bold text-[#1A1626] tracking-tight">{t("platform.auditLogs")}</h1>
             <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-purple-100 text-[#7455A4] border border-[#C9B8E2]/50">
               Security Trail
             </span>
@@ -193,9 +195,9 @@ export default function PlatformAuditPage() {
 
         <div className="flex items-center gap-1.5 bg-[#FAF8FC] p-1 rounded-xl border border-[#EAE4F2] overflow-x-auto max-w-full pb-0.5 self-start sm:self-auto">
           {[
-            { label: "All Events", value: "all" },
-            { label: "Spa Events", value: "spa" },
-            { label: "User Events", value: "user" },
+            { label: t("platform.allEvents"), value: "all" },
+            { label: t("platform.spaEvents"), value: "spa" },
+            { label: t("platform.userEvents"), value: "user" },
           ].map((tab) => {
             const isSelected = actionFilter === tab.value;
             return (

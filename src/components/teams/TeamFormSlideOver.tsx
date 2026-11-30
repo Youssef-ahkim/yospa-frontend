@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { apiFetch, ApiError } from "@/lib/api";
 import { Team, TeamColor } from "@/types";
 import { TEAM_COLORS } from "@/components/teams/TeamBadge";
@@ -35,6 +36,7 @@ export function TeamFormSlideOver({
   onSuccess,
 }: TeamFormSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
   const isEdit = Boolean(team);
 
   const [formData, setFormData] = useState({
@@ -83,7 +85,7 @@ export function TeamFormSlideOver({
     const errors: Record<string, string[]> = {};
 
     if (!trimmedName) {
-      errors.name = ["Team name is required."];
+      errors.name = [t("common.required")];
     } else if (trimmedName.length > 120) {
       errors.name = ["Team name must not exceed 120 characters."];
     }
@@ -94,7 +96,7 @@ export function TeamFormSlideOver({
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      toast.error("Please review the highlighted errors.");
+      toast.error(t("common.error"));
       return;
     }
 
@@ -125,9 +127,7 @@ export function TeamFormSlideOver({
       const msg =
         "message" in response && response.message
           ? response.message
-          : isEdit
-          ? "Team updated successfully."
-          : "Team created successfully.";
+          : t("common.success");
 
       toast.success(msg);
       onSuccess(saved, isEdit);
@@ -140,10 +140,10 @@ export function TeamFormSlideOver({
         if (nonFieldKeys.length > 0) {
           toast.error(err.errors[nonFieldKeys[0]][0] || err.message);
         } else {
-          toast.error("Validation error. Please check your inputs.");
+          toast.error(t("common.error"));
         }
       } else {
-        toast.error(err instanceof Error ? err.message : "Failed to save team.");
+        toast.error(err instanceof Error ? err.message : t("common.error"));
       }
     } finally {
       setIsSubmitting(false);
@@ -161,11 +161,11 @@ export function TeamFormSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={isEdit ? "Edit Team" : "New Team"}
+      title={isEdit ? t("teams.editTeam") : t("teams.newTeam")}
       description={
         isEdit
-          ? `Update details and department badge for ${team?.name}`
-          : "Create a new department to group therapists and manage staffing"
+          ? `${team?.name}`
+          : t("teams.subtitle")
       }
       icon={
         isEdit ? (
@@ -183,7 +183,7 @@ export function TeamFormSlideOver({
             disabled={isSubmitting}
             className="flex-1 py-2.5 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer disabled:opacity-60"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -192,14 +192,14 @@ export function TeamFormSlideOver({
             className="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
             {isSubmitting && <Spinner className="w-4 h-4" />}
-            <span>{isSubmitting ? "Saving..." : isEdit ? "Save Changes" : "Create Team"}</span>
+            <span>{isSubmitting ? t("common.saving") : isEdit ? t("products.saveChanges") : t("teams.newTeam")}</span>
           </button>
         </div>
       }
     >
       <form id="team-form" onSubmit={handleSubmit} className="space-y-5">
         {/* Team Name */}
-        <FormField label="Team / Department Name" required error={fieldErrors.name?.[0]}>
+        <FormField label={t("teams.departmentName")} required error={fieldErrors.name?.[0]}>
           <input
             type="text"
             required
@@ -213,7 +213,7 @@ export function TeamFormSlideOver({
 
           {/* Quick-suggestion chips */}
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className="text-[11px] text-[#7A6F86] self-center mr-1">Suggestions:</span>
+            <span className="text-[11px] text-[#7A6F86] self-center mr-1">{t("teams.suggestions")}</span>
             {NAME_SUGGESTIONS.map((sug) => (
               <button
                 key={sug}
@@ -228,7 +228,7 @@ export function TeamFormSlideOver({
         </FormField>
 
         {/* Color Palette Selector */}
-        <FormField label="Team Color Badge" required error={fieldErrors.color?.[0]}>
+        <FormField label={t("teams.colorBadge")} required error={fieldErrors.color?.[0]}>
           <div className="grid grid-cols-3 gap-2.5">
             {COLOR_OPTIONS.map((c) => {
               const cfg = TEAM_COLORS[c];
@@ -255,19 +255,19 @@ export function TeamFormSlideOver({
         </FormField>
 
         {/* Description */}
-        <FormField label="Description" error={fieldErrors.description?.[0]}>
+        <FormField label={t("common.description")} error={fieldErrors.description?.[0]}>
           <textarea
             rows={3}
             maxLength={1000}
             value={formData.description}
             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-            placeholder="Brief description of the department's specialties or scope..."
+            placeholder={t("teams.noNotes")}
             className={`${inputClass("description")} resize-none`}
           />
         </FormField>
 
         {/* Sort Order */}
-        <FormField label="Display Order" error={fieldErrors.sort_order?.[0]}>
+        <FormField label={t("teams.displayOrder")} error={fieldErrors.sort_order?.[0]}>
           <input
             type="number"
             min={0}
@@ -277,7 +277,7 @@ export function TeamFormSlideOver({
             className={inputClass("sort_order")}
           />
           <p className="text-xs text-[#7A6F86] mt-1">
-            Lower numbers appear first on the overview cards list.
+            {t("teams.orderHint")}
           </p>
         </FormField>
 
@@ -285,9 +285,9 @@ export function TeamFormSlideOver({
         <div className="pt-1">
           <div className="flex items-center justify-between p-3.5 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl">
             <div className="space-y-0.5 pr-4">
-              <span className="text-sm font-semibold text-[#33283D]">Active Department</span>
+              <span className="text-sm font-semibold text-[#33283D]">{t("teams.activeDept")}</span>
               <p className="text-xs text-[#7A6F86]">
-                Inactive teams are hidden from main lists and therapist assignment dropdowns.
+                {t("teams.activeDeptDesc")}
               </p>
             </div>
             <button

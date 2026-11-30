@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, User } from "@/context/AuthContext";
 import { apiFetch, ApiError, getSafeRedirectPath } from "@/lib/api";
 import { Spinner } from "@/components/ui/Spinner";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { useLocale } from "@/i18n";
 import { Sparkles, Eye, EyeOff, AlertCircle } from "lucide-react";
 
 interface LoginResponse {
@@ -33,6 +35,7 @@ export default function LoginPage() {
 }
 
 function LoginFormContent() {
+  const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -94,13 +97,13 @@ function LoginFormContent() {
           return 0;
         }
         const next = prev - 1;
-        setError(`${rateLimitMsg} Try again in ${next} second${next === 1 ? "" : "s"}.`);
+        setError(`${rateLimitMsg} ${t("auth.tryAgainIn", { seconds: next })}`);
         return next;
       });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [countdown, rateLimitMsg]);
+  }, [countdown, rateLimitMsg, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,12 +123,12 @@ function LoginFormContent() {
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 429) {
         const seconds = err.retryAfter && err.retryAfter > 0 ? err.retryAfter : 60;
-        const msg = err.message || "Too many login attempts. Please try again later.";
+        const msg = err.message || t("auth.rateLimit");
         setCountdown(seconds);
         setRateLimitMsg(msg);
-        setError(`${msg} Try again in ${seconds} second${seconds === 1 ? "" : "s"}.`);
+        setError(`${msg} ${t("auth.tryAgainIn", { seconds })}`);
       } else {
-        setError(err instanceof Error ? err.message : "Invalid email or password. Please try again.");
+        setError(err instanceof Error ? err.message : t("auth.invalidCredentials"));
       }
     } finally {
       setIsLoading(false);
@@ -147,7 +150,12 @@ function LoginFormContent() {
   }
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex relative">
+      {/* Top right language switcher */}
+      <div className="absolute top-4 right-4 z-20">
+        <LanguageSwitcher />
+      </div>
+
       {/* Left branding panel */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 flex-col justify-between p-12">
         {/* Background decoration */}
@@ -169,19 +177,19 @@ function LoginFormContent() {
         <div className="relative space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-white/90 text-xs font-medium">Spa & Wellness Management</span>
+            <span className="text-white/90 text-xs font-medium">{t("landing.heroBadge")}</span>
           </div>
           <h1 className="text-4xl font-extrabold text-white leading-tight tracking-tight">
-            Manage your spa<br />
-            <span className="text-indigo-200">with precision.</span>
+            {t("landing.heroTitle")}<br />
+            <span className="text-indigo-200">{t("landing.heroTitleHighlight")}</span>
           </h1>
           <p className="text-indigo-200 text-base leading-relaxed max-w-sm">
-            A powerful platform for managing clients, bookings, services, and revenue — all in one place.
+            {t("landing.heroSubtitle")}
           </p>
 
           {/* Feature pills */}
           <div className="flex flex-wrap gap-2 pt-2">
-            {["Client Profiles", "Reservations", "Revenue Tracking", "Multi-Tenant"].map((f) => (
+            {[t("nav.clients"), t("nav.reservations"), t("dashboard.revenue"), t("landing.featureClientsTitle")].map((f) => (
               <span
                 key={f}
                 className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white/80 text-xs font-medium backdrop-blur-sm"
@@ -195,7 +203,7 @@ function LoginFormContent() {
         {/* Footer */}
         <div className="relative">
           <p className="text-indigo-300/70 text-xs">
-            © {new Date().getFullYear()} Yospa Management · All rights reserved
+            © 2026 Yospa · {t("landing.footerRights")}
           </p>
         </div>
       </div>
@@ -214,10 +222,10 @@ function LoginFormContent() {
           {/* Heading */}
           <div className="space-y-1">
             <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
-              Welcome back
+              {t("auth.title")}
             </h2>
             <p className="text-sm text-gray-500">
-              Sign in to your Yospa management portal
+              {t("auth.subtitle")}
             </p>
           </div>
 
@@ -225,7 +233,7 @@ function LoginFormContent() {
           {sessionExpired && (
             <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 animate-in fade-in duration-200">
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-600" />
-              <p className="text-sm font-medium">Session expired, please sign in again.</p>
+              <p className="text-sm font-medium">{t("auth.sessionExpiredDesc")}</p>
             </div>
           )}
 
@@ -233,7 +241,7 @@ function LoginFormContent() {
           {accountDeactivated && (
             <div className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 animate-in fade-in duration-200">
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-600" />
-              <p className="text-sm font-medium">Your account has been deactivated.</p>
+              <p className="text-sm font-medium">{t("auth.accountDeactivatedDesc")}</p>
             </div>
           )}
 
@@ -252,7 +260,7 @@ function LoginFormContent() {
                 htmlFor="email"
                 className="block text-sm font-medium text-gray-700"
               >
-                Email address
+                {t("auth.emailLabel")}
               </label>
               <input
                 id="email"
@@ -263,7 +271,7 @@ function LoginFormContent() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="block w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white shadow-sm placeholder-gray-400 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:border-gray-300"
-                placeholder="you@example.com"
+                placeholder={t("auth.emailPlaceholder")}
               />
             </div>
 
@@ -272,7 +280,7 @@ function LoginFormContent() {
                 htmlFor="password"
                 className="block text-sm font-medium text-gray-700"
               >
-                Password
+                {t("auth.passwordLabel")}
               </label>
               <div className="relative">
                 <input
@@ -284,7 +292,7 @@ function LoginFormContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="block w-full px-4 py-2.5 pr-11 border border-gray-200 rounded-xl bg-white shadow-sm placeholder-gray-400 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:border-gray-300"
-                  placeholder="••••••••"
+                  placeholder={t("auth.passwordPlaceholder")}
                 />
                 <button
                   type="button"
@@ -305,12 +313,12 @@ function LoginFormContent() {
               {isLoading ? (
                 <>
                   <Spinner className="w-4 h-4" />
-                  Signing in...
+                  {t("auth.signingIn")}
                 </>
               ) : countdown > 0 ? (
-                `Try again in ${countdown}s`
+                t("auth.tryAgainIn", { seconds: countdown })
               ) : (
-                "Sign in to Yospa"
+                t("auth.signInButton")
               )}
             </button>
           </form>

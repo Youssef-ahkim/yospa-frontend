@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Calendar, Bell, ChevronDown } from "lucide-react";
+import { useLocale } from "@/i18n";
 
 interface DashboardHeaderProps {
   userName?: string;
@@ -16,17 +17,18 @@ export function DashboardHeader({
   todayFormatted,
   pendingCount = 0,
 }: DashboardHeaderProps) {
-  const firstName = userName?.trim() ? userName.trim().split(" ")[0] : "there";
+  const { t } = useLocale();
+  const firstName = userName?.trim() ? userName.trim().split(" ")[0] : "";
   const initial = userName?.trim() ? userName.trim()[0].toUpperCase() : "U";
 
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 className="text-2xl sm:text-[28px] font-bold text-[#33283D] tracking-tight">
-          {greeting}, {firstName}!
+          {greeting}{firstName ? `, ${firstName}` : ""}!
         </h1>
         <p className="text-xs sm:text-sm text-[#7A6F86] mt-1">
-          Here&apos;s what&apos;s happening with your spa today
+          {t("dashboard.greetingSubtitle")}
         </p>
       </div>
 
@@ -42,7 +44,7 @@ export function DashboardHeader({
         <Link
           href="/dashboard/reservations?status=pending"
           className="relative p-2.5 bg-white rounded-xl border border-[#EAE4F2] text-[#33283D] hover:bg-[#F0EAF7] hover:border-[#C9B8E2] transition-colors cursor-pointer shadow-xs inline-flex items-center justify-center"
-          aria-label="Pending reservations"
+          aria-label={t("reservations.status.pending")}
         >
           <Bell className="w-4 h-4 text-[#33283D]" />
           {pendingCount > 0 && (
@@ -56,7 +58,7 @@ export function DashboardHeader({
             {initial}
           </div>
           <span className="text-xs font-semibold text-[#33283D] hidden sm:inline max-w-[100px] truncate">
-            {userName?.trim() ? firstName : "Admin"}
+            {userName?.trim() ? firstName : (t("staff.roles.admin") || "Admin")}
           </span>
           <ChevronDown className="w-3.5 h-3.5 text-[#7A6F86]" />
         </div>

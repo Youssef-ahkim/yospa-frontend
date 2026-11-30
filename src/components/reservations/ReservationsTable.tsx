@@ -5,8 +5,8 @@ import { Reservation, ReservationStatus, ALLOWED_STATUS_TRANSITIONS } from "@/ty
 import { usePermissions } from "@/lib/permissions";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Spinner } from "@/components/ui/Spinner";
-import { formatCurrency } from "@/lib/currency";
 import { parseNaiveDateTime } from "@/lib/dates";
+import { useLocale } from "@/i18n";
 import {
   Calendar,
   Clock,
@@ -44,17 +44,18 @@ export function ReservationsTable({
   onClearFilters,
 }: ReservationsTableProps) {
   const { canDelete } = usePermissions();
+  const { t, formatCurrency } = useLocale();
   if (displayedReservations.length === 0) {
     return (
       <div className="text-center py-16 bg-white border border-[#EAE4F2] rounded-2xl space-y-3 shadow-xs">
         <Calendar className="w-10 h-10 text-[#C9B8E2] mx-auto" />
         <h3 className="text-sm font-semibold text-[#33283D]">
-          {totalReservationsCount === 0 ? "No reservations yet" : "No reservations match your filters"}
+          {totalReservationsCount === 0 ? t("reservations.emptyList") : t("reservations.noReservationsFound")}
         </h3>
         <p className="text-xs text-[#7A6F86] max-w-sm mx-auto">
           {totalReservationsCount === 0
-            ? "Get started by scheduling your first client appointment."
-            : "Try adjusting your search keyword, date period, or status tab to find matching appointments."}
+            ? t("reservations.addFirstReservation")
+            : t("common.tryAdjustingSearch")}
         </p>
         <div className="pt-2">
           {totalReservationsCount === 0 ? (
@@ -63,7 +64,7 @@ export function ReservationsTable({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              Create Reservation
+              {t("reservations.newReservation")}
             </button>
           ) : (
             <button
@@ -71,7 +72,7 @@ export function ReservationsTable({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] rounded-xl transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Clear Filters
+              {t("reservations.clearFilters")}
             </button>
           )}
         </div>
@@ -87,25 +88,25 @@ export function ReservationsTable({
           <thead className="bg-[#FAF8FC]">
             <tr>
               <th className="px-3 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                Client
+                {t("reservations.client")}
               </th>
               <th className="px-3 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                Service
+                {t("reservations.service")}
               </th>
               <th className="px-3 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                Therapist
+                {t("reservations.therapist")}
               </th>
               <th className="px-3 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                Status
+                {t("common.status")}
               </th>
               <th className="px-3 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                Date &amp; Time
+                {t("common.date")} &amp; {t("common.time")}
               </th>
               <th className="px-3 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                Price
+                {t("dashboard.price")}
               </th>
               <th className="px-3 py-3 text-right text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
-                Actions
+                {t("common.actions")}
               </th>
             </tr>
           </thead>
@@ -221,10 +222,10 @@ export function ReservationsTable({
                             disabled={isRowUpdating}
                             onClick={() => onEditClick(res)}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-[#33283D] bg-white hover:bg-[#FAF8FC] rounded-lg transition-colors cursor-pointer border border-[#EAE4F2] shadow-2xs"
-                            title="Edit this reservation"
+                            title={t("common.edit")}
                           >
                             <Edit3 className="w-3 h-3 text-[#7455A4]" />
-                            <span>Edit</span>
+                            <span>{t("common.edit")}</span>
                           </button>
                         )}
 
@@ -234,10 +235,10 @@ export function ReservationsTable({
                             disabled={isRowUpdating}
                             onClick={() => onStatusChange(res, "confirmed")}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] rounded-lg transition-colors cursor-pointer border border-[#C9B8E2]"
-                            title="Confirm this appointment"
+                            title={t("reservations.confirmReservation")}
                           >
                             <CheckCircle2 className="w-3 h-3" />
-                            <span>Confirm</span>
+                            <span>{t("reservations.status.confirmed")}</span>
                           </button>
                         )}
 
@@ -247,10 +248,10 @@ export function ReservationsTable({
                             disabled={isRowUpdating}
                             onClick={() => onStatusChange(res, "completed")}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-[#91A68D] bg-[#91A68D]/15 hover:bg-[#91A68D]/25 rounded-lg transition-colors cursor-pointer border border-[#91A68D]/30"
-                            title="Mark appointment as completed"
+                            title={t("reservations.completeReservation")}
                           >
                             <CheckCheck className="w-3 h-3" />
-                            <span>Complete</span>
+                            <span>{t("reservations.status.completed")}</span>
                           </button>
                         )}
 
@@ -260,10 +261,10 @@ export function ReservationsTable({
                             disabled={isRowUpdating}
                             onClick={() => onStatusChange(res, "cancelled")}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-[#BE123C] bg-[#FFF1F2] hover:bg-rose-100 rounded-lg transition-colors cursor-pointer border border-[#FECDD3]"
-                            title="Cancel this reservation"
+                            title={t("reservations.cancelReservation")}
                           >
                             <XCircle className="w-3 h-3" />
-                            <span>Cancel</span>
+                            <span>{t("common.cancel")}</span>
                           </button>
                         )}
 
@@ -273,10 +274,10 @@ export function ReservationsTable({
                             disabled={isRowUpdating}
                             onClick={() => onDeleteClick(res)}
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-[#BE123C] bg-white hover:bg-rose-50 rounded-lg transition-colors cursor-pointer border border-[#FECDD3] shadow-2xs disabled:opacity-50"
-                            title="Delete this reservation"
+                            title={t("common.delete")}
                           >
                             <Trash2 className="w-3 h-3 text-[#BE123C]" />
-                            <span>Delete</span>
+                            <span>{t("common.delete")}</span>
                           </button>
                         )}
 

@@ -4,8 +4,8 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, SlidersHorizontal, Tag, Calendar } from "lucide-react";
 import { Reservation } from "@/types";
-import { formatCurrency } from "@/lib/currency";
 import { formatShortDateTime24 } from "@/lib/dates";
+import { useLocale } from "@/i18n";
 
 interface TransactionsTableProps {
   reservations?: Reservation[];
@@ -18,6 +18,7 @@ export function TransactionsTable({
   isLoading = false,
   className = "",
 }: TransactionsTableProps) {
+  const { t, formatCurrency } = useLocale();
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredBookings = useMemo(() => {
@@ -37,8 +38,8 @@ export function TransactionsTable({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-base sm:text-lg font-bold text-[#33283D]">Today&apos;s appointments</h3>
-          <p className="text-xs text-[#7A6F86]">Appointments scheduled for today</p>
+          <h3 className="text-base sm:text-lg font-bold text-[#33283D]">{t("dashboard.todayAppointments")}</h3>
+          <p className="text-xs text-[#7A6F86]">{t("dashboard.subtitle")}</p>
         </div>
 
         {/* Search & Navigation Link */}
@@ -49,14 +50,14 @@ export function TransactionsTable({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search client or service"
+              placeholder={t("dashboard.searchClientOrService")}
               className="pl-8 pr-3 py-1.5 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl text-xs text-[#33283D] placeholder-[#7A6F86] focus:outline-none focus:border-[#7455A4] focus:ring-1 focus:ring-[#7455A4] w-36 sm:w-48 transition-all"
             />
           </div>
           <Link
             href="/dashboard/reservations"
             className="p-2 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl text-[#7A6F86] hover:text-[#7455A4] hover:bg-[#F0EAF7] transition-colors cursor-pointer"
-            title="View All Reservations"
+            title={t("dashboard.viewAllReservations")}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
           </Link>
@@ -68,11 +69,11 @@ export function TransactionsTable({
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="text-[11px] font-semibold text-[#7A6F86] border-b border-[#EAE4F2] pb-2">
-              <th className="pb-3 font-semibold pl-2">Order ID</th>
-              <th className="pb-3 font-semibold">Client &amp; Service</th>
-              <th className="pb-3 font-semibold">Time</th>
-              <th className="pb-3 font-semibold">Price</th>
-              <th className="pb-3 font-semibold text-right pr-2">Status</th>
+              <th className="pb-3 font-semibold pl-2">{t("dashboard.orderId")}</th>
+              <th className="pb-3 font-semibold">{t("dashboard.clientAndService")}</th>
+              <th className="pb-3 font-semibold">{t("dashboard.time")}</th>
+              <th className="pb-3 font-semibold">{t("dashboard.price")}</th>
+              <th className="pb-3 font-semibold text-right pr-2">{t("common.status")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#FAF8FC]">
@@ -103,11 +104,11 @@ export function TransactionsTable({
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <Calendar className="w-7 h-7 text-[#C9B8E2]" />
                     <p className="font-semibold text-[#33283D]">
-                      {searchQuery ? "No appointments match your search." : "No appointments scheduled for today."}
+                      {searchQuery ? t("dashboard.noAppointmentsMatch") : t("dashboard.noAppointmentsScheduledToday")}
                     </p>
                     {!searchQuery && (
                       <p className="text-[11px] text-[#7A6F86]">
-                        New appointments created for today will appear here.
+                        {t("dashboard.newAppointmentsAppearHere")}
                       </p>
                     )}
                   </div>

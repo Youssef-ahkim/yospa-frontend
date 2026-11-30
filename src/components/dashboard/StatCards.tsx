@@ -3,6 +3,7 @@
 import { Calendar, CheckCircle2, Clock, Users, Coins } from "lucide-react";
 import { DashboardStats } from "@/hooks/useDashboardData";
 import { usePermissions } from "@/lib/permissions";
+import { useLocale } from "@/i18n";
 
 interface StatCardsProps {
   isLoading: boolean;
@@ -16,6 +17,7 @@ export function StatCards({
   canSeeRevenue: propCanSeeRevenue,
 }: StatCardsProps) {
   const { canSeeRevenue: hookCanSeeRevenue } = usePermissions();
+  const { t } = useLocale();
   const canSeeRevenue = propCanSeeRevenue ?? hookCanSeeRevenue;
 
   // Revenue card is strictly hidden for staff (where role cannot see revenue or revenue is null)
@@ -57,7 +59,7 @@ export function StatCards({
           <Calendar className="w-5 h-5 text-white" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-[#7A6F86] truncate">Today&apos;s Bookings</p>
+          <p className="text-xs font-medium text-[#7A6F86] truncate">{t("dashboard.todayAppointments")}</p>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-xl sm:text-2xl font-bold text-[#33283D] tabular-nums">
               {data?.todayAppointmentsCount ?? 0}
@@ -72,7 +74,7 @@ export function StatCards({
           <CheckCircle2 className="w-5 h-5 text-[#7455A4]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-[#7A6F86] truncate">Completed Bookings</p>
+          <p className="text-xs font-medium text-[#7A6F86] truncate">{t("dashboard.completedBookings")}</p>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-xl sm:text-2xl font-bold text-[#33283D] tabular-nums">
               {data?.completedCount ?? 0}
@@ -87,7 +89,7 @@ export function StatCards({
           <Clock className="w-5 h-5 text-[#9275BC]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-[#7A6F86] truncate">Pending confirmation</p>
+          <p className="text-xs font-medium text-[#7A6F86] truncate">{t("dashboard.pendingConfirmation")}</p>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-xl sm:text-2xl font-bold text-[#33283D] tabular-nums">
               {data?.pendingCount ?? 0}
@@ -102,7 +104,7 @@ export function StatCards({
           <Users className="w-5 h-5 text-[#7455A4]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-[#7A6F86] truncate">Total Spa Clients</p>
+          <p className="text-xs font-medium text-[#7A6F86] truncate">{t("dashboard.totalSpaClients")}</p>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-xl sm:text-2xl font-bold text-[#33283D] tabular-nums">
               {data?.totalClientsCount ?? 0}
@@ -118,13 +120,13 @@ export function StatCards({
             <Coins className="w-5 h-5 text-[#7455A4]" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-[#7A6F86] truncate" title="This Month's Revenue">
-              This Month&apos;s Revenue
+            <p className="text-xs font-medium text-[#7A6F86] truncate" title={t("dashboard.thisMonthRevenue")}>
+              {t("dashboard.thisMonthRevenue")}
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <span className="text-xl sm:text-2xl font-bold text-[#33283D] tabular-nums">
                 {data?.revenue !== null && data?.revenue !== undefined
-                  ? new Intl.NumberFormat("en-US", {
+                  ? new Intl.NumberFormat("fr-MA", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     }).format(data.revenue)

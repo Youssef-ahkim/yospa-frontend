@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { apiFetch, ApiError } from "@/lib/api";
 import { Therapist, Team } from "@/types";
 import { UserCheck, Edit3, Palette } from "lucide-react";
@@ -47,6 +48,7 @@ export function TherapistFormSlideOver({
   onSuccess,
 }: TherapistFormSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
   const isEdit = Boolean(therapist);
 
   const [availableTeams, setAvailableTeams] = useState<Team[]>([]);
@@ -127,7 +129,7 @@ export function TherapistFormSlideOver({
     const errors: Record<string, string[]> = {};
     const trimmedName = formData.name.trim();
     if (!trimmedName) {
-      errors.name = ["Therapist name is required."];
+      errors.name = [t("common.required")];
     } else if (trimmedName.length > 255) {
       errors.name = ["Name must not exceed 255 characters."];
     }
@@ -147,7 +149,7 @@ export function TherapistFormSlideOver({
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      toast.error("Please review the highlighted form errors.");
+      toast.error(t("common.error"));
       return;
     }
 
@@ -175,7 +177,7 @@ export function TherapistFormSlideOver({
 
       const saved = response.therapist || (response as unknown as Therapist);
       toast.success(
-        response.message || (isEdit ? "Therapist updated successfully." : "Therapist created successfully.")
+        response.message || t("common.success")
       );
       onSuccess(saved, isEdit);
       onClose();
@@ -187,10 +189,10 @@ export function TherapistFormSlideOver({
         if (nonFieldKeys.length > 0) {
           toast.error(err.errors[nonFieldKeys[0]][0] || err.message);
         } else {
-          toast.error("Validation error. Please check your inputs.");
+          toast.error(t("common.error"));
         }
       } else {
-        toast.error(err instanceof Error ? err.message : "Failed to save therapist. Please try again.");
+        toast.error(err instanceof Error ? err.message : t("common.error"));
       }
     } finally {
       setIsSubmitting(false);
@@ -208,11 +210,11 @@ export function TherapistFormSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={isEdit ? "Edit Therapist" : "New Therapist"}
+      title={isEdit ? t("therapists.editTherapist") : t("therapists.newTherapist")}
       description={
         isEdit
-          ? `Update details, department, and role for ${therapist?.name}`
-          : "Add a new massage therapist or practitioner to your team"
+          ? `${therapist?.name}`
+          : t("therapists.subtitle")
       }
       icon={
         isEdit ? (
@@ -230,7 +232,7 @@ export function TherapistFormSlideOver({
             disabled={isSubmitting}
             className="flex-1 py-2.5 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer disabled:opacity-60"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -240,7 +242,7 @@ export function TherapistFormSlideOver({
           >
             {isSubmitting && <Spinner className="w-4 h-4" />}
             <span>
-              {isSubmitting ? "Saving..." : isEdit ? "Save Changes" : "Create Therapist"}
+              {isSubmitting ? t("common.saving") : isEdit ? t("products.saveChanges") : t("therapists.createTherapist")}
             </span>
           </button>
         </div>
@@ -248,7 +250,7 @@ export function TherapistFormSlideOver({
     >
       <form id="therapist-form" onSubmit={handleSubmit} className="space-y-5">
         {/* Therapist Name */}
-        <FormField label="Full Name" required error={fieldErrors.name?.[0]}>
+        <FormField label={t("therapists.therapistName")} required error={fieldErrors.name?.[0]}>
           <input
             type="text"
             required
@@ -262,37 +264,34 @@ export function TherapistFormSlideOver({
         </FormField>
 
         {/* Team / Department Assignment */}
-        <FormField label="Department / Team" error={fieldErrors.team_id?.[0]}>
+        <FormField label={t("therapists.department")} error={fieldErrors.team_id?.[0]}>
           <select
             value={formData.team_id}
             onChange={(e) => setFormData((prev) => ({ ...prev, team_id: e.target.value }))}
             className={inputClass("team_id")}
           >
-            <option value="">No Team (Unassigned)</option>
-            {availableTeams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} {!t.is_active ? "(Inactive)" : ""}
+            <option value="">{t("therapists.noTeam")}</option>
+            {availableTeams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name} {!team.is_active ? `(${t("teams.inactive")})` : ""}
               </option>
             ))}
           </select>
-          <p className="text-xs text-[#7A6F86] mt-1">
-            Group this therapist under a department hub for organized scheduling.
-          </p>
         </FormField>
 
         {/* Role / Specialty Tag */}
-        <FormField label="Role / Specialty Tag" error={fieldErrors.role_tag?.[0]}>
+        <FormField label={t("therapists.roleTag")} error={fieldErrors.role_tag?.[0]}>
           <input
             type="text"
             maxLength={80}
             value={formData.role_tag}
             onChange={(e) => setFormData((prev) => ({ ...prev, role_tag: e.target.value }))}
-            placeholder="e.g. Masseuse, Coiffeuse, Esthéticienne"
+            placeholder={t("therapists.roleTagPlaceholder")}
             className={inputClass("role_tag")}
           />
           {/* Quick suggestions */}
           <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className="text-[11px] text-[#7A6F86] self-center mr-1">Suggestions:</span>
+            <span className="text-[11px] text-[#7A6F86] self-center mr-1">{t("teams.suggestions")}</span>
             {ROLE_TAG_SUGGESTIONS.map((tag) => (
               <button
                 key={tag}
@@ -308,7 +307,7 @@ export function TherapistFormSlideOver({
 
         {/* Contact Info: Phone & Email */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="Phone Number" error={fieldErrors.phone?.[0]}>
+          <FormField label={t("clients.phone")} error={fieldErrors.phone?.[0]}>
             <input
               type="tel"
               value={formData.phone}
@@ -318,7 +317,7 @@ export function TherapistFormSlideOver({
             />
           </FormField>
 
-          <FormField label="Email" error={fieldErrors.email?.[0]}>
+          <FormField label={t("common.email")} error={fieldErrors.email?.[0]}>
             <input
               type="email"
               value={formData.email}
@@ -330,10 +329,10 @@ export function TherapistFormSlideOver({
         </div>
 
         {/* Calendar Color Picker & Swatches */}
-        <FormField label="Calendar Accent Color" required error={fieldErrors.color?.[0]}>
+        <FormField label={t("therapists.calendarColor")} required error={fieldErrors.color?.[0]}>
           <div className="space-y-2.5">
             <p className="text-xs text-[#7A6F86]">
-              Used to identify this therapist&apos;s appointments on the schedule
+              {t("therapists.calendarColorSubtitle")}
             </p>
             <div className="flex items-center gap-3">
               {/* Native color picker box */}
@@ -393,24 +392,26 @@ export function TherapistFormSlideOver({
         </FormField>
 
         {/* Notes */}
-        <FormField label="Internal Notes" error={fieldErrors.notes?.[0]}>
+        <FormField label={t("therapists.internalNotes")} error={fieldErrors.notes?.[0]}>
           <textarea
             rows={3}
             maxLength={2000}
             value={formData.notes}
             onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
-            placeholder="Specializes in deep tissue and Swedish massage..."
+            placeholder={t("therapists.notesPlaceholder")}
             className={`${inputClass("notes")} resize-none`}
           />
         </FormField>
 
-        {/* Active Toggle Switch */}
+        {/* Active Toggle */}
         <div className="pt-1">
           <div className="flex items-center justify-between p-3.5 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl">
             <div className="space-y-0.5 pr-4">
-              <span className="text-sm font-semibold text-[#33283D]">Active for bookings</span>
+              <span className="text-sm font-semibold text-[#33283D]">
+                {t("therapists.activeForBookings")}
+              </span>
               <p className="text-xs text-[#7A6F86]">
-                When active, this therapist will appear in reservation assignment selectors.
+                {t("therapists.activeForBookingsDesc")}
               </p>
             </div>
             <button
@@ -429,9 +430,6 @@ export function TherapistFormSlideOver({
               />
             </button>
           </div>
-          {fieldErrors.is_active && (
-            <p className="text-xs text-red-600 mt-1">{fieldErrors.is_active[0]}</p>
-          )}
         </div>
       </form>
     </SlideOver>

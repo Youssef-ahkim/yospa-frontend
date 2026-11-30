@@ -1,13 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { Users, Calendar, ShieldCheck, Sparkles, ArrowRight, Zap } from "lucide-react";
 import { NavAuthButton, HeroAuthButton, FooterAuthLink } from "@/components/AuthButtons";
-
-async function CurrentYear() {
-  "use cache";
-  return <>{new Date().getFullYear()}</>;
-}
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { useLocale } from "@/i18n";
 
 export default function LandingPage() {
+  const { t } = useLocale();
+
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       {/* Navbar */}
@@ -19,7 +20,10 @@ export default function LandingPage() {
             </div>
             <span className="text-lg font-bold tracking-tight text-gray-900">Yospa</span>
           </div>
-          <NavAuthButton />
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
+            <NavAuthButton />
+          </div>
         </div>
       </header>
 
@@ -35,16 +39,16 @@ export default function LandingPage() {
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-36 text-center">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-xs font-semibold uppercase tracking-wider mb-8 shadow-sm">
               <Zap className="w-3.5 h-3.5 fill-indigo-500 text-indigo-500" />
-              Modern Spa &amp; Gym Management
+              {t("landing.heroBadge")}
             </div>
             <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight text-gray-900 max-w-4xl mx-auto leading-[1.08]">
-              Run your spa{" "}
+              {t("landing.heroTitle")}{" "}
               <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                smarter.
+                {t("landing.heroTitleHighlight")}
               </span>
             </h1>
             <p className="mt-7 text-lg sm:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-              A powerful multi-tenant platform to manage clients, track reservations, monitor revenue, and scale your wellness business — all in one place.
+              {t("landing.heroSubtitle")}
             </p>
             <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
               <HeroAuthButton />
@@ -52,7 +56,7 @@ export default function LandingPage() {
                 href="#features"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-base font-medium text-gray-700 bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50 shadow-sm transition-all"
               >
-                See features
+                {t("landing.seeFeatures")}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -60,9 +64,9 @@ export default function LandingPage() {
             {/* Stats row */}
             <div className="mt-16 flex flex-wrap justify-center gap-8 sm:gap-16">
               {[
-                { label: "Clients managed", value: "10,000+" },
-                { label: "Reservations tracked", value: "50,000+" },
-                { label: "Uptime", value: "99.9%" },
+                { label: t("landing.statClients"), value: "10,000+" },
+                { label: t("landing.statReservations"), value: "50,000+" },
+                { label: t("landing.statUptime"), value: "99.9%" },
               ].map((stat) => (
                 <div key={stat.label} className="text-center">
                   <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
@@ -78,10 +82,10 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-14">
               <h2 className="text-3xl font-bold text-gray-900 tracking-tight">
-                Everything you need to run your spa
+                {t("landing.featuresTitle")}
               </h2>
               <p className="mt-3 text-gray-500 text-base max-w-xl mx-auto">
-                Built for spa and gym managers who want a clean, fast, and reliable tool.
+                {t("landing.featuresSubtitle")}
               </p>
             </div>
 
@@ -89,20 +93,20 @@ export default function LandingPage() {
               {[
                 {
                   icon: Users,
-                  title: "Client Management",
-                  description: "Keep rich customer profiles, view appointment histories, contact details, and onboard new members effortlessly.",
+                  title: t("landing.featureClientsTitle"),
+                  description: t("landing.featureClientsDesc"),
                   color: "indigo",
                 },
                 {
                   icon: Calendar,
-                  title: "Reservation Tracking",
-                  description: "Monitor schedules in a visual calendar, manage booking statuses, and get instant overviews of your daily operations.",
+                  title: t("landing.featureReservationsTitle"),
+                  description: t("landing.featureReservationsDesc"),
                   color: "violet",
                 },
                 {
                   icon: ShieldCheck,
-                  title: "Multi-Tenant Security",
-                  description: "Enterprise-grade tenant isolation keeps each facility's data private, secure, and completely scoped to their account.",
+                  title: t("landing.featureAnalyticsTitle"),
+                  description: t("landing.featureAnalyticsDesc"),
                   color: "blue",
                 },
               ].map(({ icon: Icon, title, description, color }) => (
@@ -125,10 +129,10 @@ export default function LandingPage() {
         <div className="py-20 border-t border-gray-100 bg-gradient-to-br from-indigo-600 to-violet-700">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Ready to streamline your operations?
+              {t("landing.ctaTitle")}
             </h2>
             <p className="mt-4 text-indigo-200 text-base">
-              Join spa managers who trust Yospa to run their businesses every day.
+              {t("landing.ctaSubtitle")}
             </p>
             <div className="mt-8">
               <HeroAuthButton />
@@ -144,7 +148,7 @@ export default function LandingPage() {
             <div className="w-6 h-6 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-md flex items-center justify-center">
               <Sparkles className="w-3 h-3 text-white" />
             </div>
-            <span>© <CurrentYear /> Yospa Management. All rights reserved.</span>
+            <span>© 2026 Yospa. {t("landing.footerRights")}</span>
           </div>
           <div className="flex items-center gap-6">
             <FooterAuthLink />

@@ -7,11 +7,11 @@ import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { SearchablePicker } from "@/components/ui/SearchablePicker";
-import { formatCurrency } from "@/lib/currency";
 import { apiFetch, ApiError } from "@/lib/api";
 import { checkReservationOverlap } from "@/lib/overlap";
 import { parseNaiveDateTime } from "@/lib/dates";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { Calendar, Edit3, AlertTriangle, Package, Plus, Trash2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 
@@ -79,6 +79,7 @@ export function ReservationForm({
   onSuccess,
 }: ReservationFormProps) {
   const toast = useToast();
+  const { t, formatCurrency } = useLocale();
   const isEdit = Boolean(initial);
 
   const [formData, setFormData] = useState({
@@ -97,7 +98,6 @@ export function ReservationForm({
   const [selectedProducts, setSelectedProducts] = useState<{ product: Product; quantity: number }[]>([]);
 
   const [priceManuallyEdited, setPriceManuallyEdited] = useState(false);
-  const [priceAutoUpdated, setPriceAutoUpdated] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -195,7 +195,6 @@ export function ReservationForm({
       setFieldErrors({});
       setIsSubmitting(false);
       setPriceManuallyEdited(false);
-      setPriceAutoUpdated(false);
 
       if (initial) {
         // Edit mode: prefill existing reservation WITHOUT recalculating/auto-filling price or duration
@@ -310,7 +309,6 @@ export function ReservationForm({
   const handleSyncPrice = () => {
     setFormData((prev) => ({ ...prev, total_price: suggestedTotal.toFixed(2) }));
     setPriceManuallyEdited(true);
-    setPriceAutoUpdated(false);
   };
 
   const handleServiceChange = (serviceId: string) => {
@@ -332,7 +330,7 @@ export function ReservationForm({
 
     if (isEdit) {
       if (!priceManuallyEdited && selected) {
-        setPriceAutoUpdated(true);
+        // Price adjusted for selected service
       }
     }
   };
@@ -350,7 +348,6 @@ export function ReservationForm({
 
   const handlePriceChange = (priceVal: string) => {
     setPriceManuallyEdited(true);
-    setPriceAutoUpdated(false);
     setFormData((prev) => ({ ...prev, total_price: priceVal }));
   };
 
@@ -475,7 +472,7 @@ export function ReservationForm({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={isEdit ? "Edit Reservation" : "New Reservation"}
+      title={isEdit ? t("reservations.editReservation") : t("reservations.newReservation")}
       icon={
         isEdit ? (
           <Edit3 className="w-4 h-4 text-[#7455A4]" />
@@ -491,7 +488,7 @@ export function ReservationForm({
             onClick={onClose}
             className="flex-1 py-2.5 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -502,11 +499,11 @@ export function ReservationForm({
             {isSubmitting && <Spinner className="w-4 h-4" />}
             {isSubmitting
               ? isEdit
-                ? "Saving..."
-                : "Creating..."
+                ? t("common.saving")
+                : t("common.creating")
               : isEdit
-              ? "Save Changes"
-              : "Save Reservation"}
+              ? t("common.update")
+              : t("common.save")}
           </button>
         </div>
       }
@@ -514,7 +511,7 @@ export function ReservationForm({
       <form id="reservation-form" onSubmit={handleSubmit} className="space-y-5">
         {/* Client Picker (Search-as-you-type) */}
         <FormField
-          label="Client"
+          label={t("reservations.client")}
           required
           error={fieldErrors.client_id?.[0]}
           labelExtra={
@@ -523,7 +520,7 @@ export function ReservationForm({
                 href="/dashboard/clients"
                 className="text-xs text-[#7455A4] hover:text-[#5E4387] font-semibold"
               >
-                + Add New Client
+                + {t("clients.newClient")}
               </Link>
             ) : undefined
           }
@@ -556,17 +553,17 @@ export function ReservationForm({
                 )}
               </div>
             )}
-            placeholder="Search by client name, phone, or email..."
+            placeholder={t("reservations.selectClient")}
             required
             error={fieldErrors.client_id?.[0]}
           />
         </FormField>
 
         {/* Service Picker */}
-        <FormField label="Service" required error={fieldErrors.service_id?.[0]}>
+        <FormField label={t("reservations.service")} required error={fieldErrors.service_id?.[0]}>
           {availableServices.length === 0 ? (
             <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-600">
-              Loading available services...
+              {t("common.loading")}
             </div>
           ) : (
             <select
@@ -575,7 +572,7 @@ export function ReservationForm({
               onChange={(e) => handleServiceChange(e.target.value)}
               className={inputCls("service_id") + " bg-white"}
             >
-              <option value="">-- Select Service --</option>
+              <option value="">-- {t("reservations.selectService")} --</option>
               {availableServices.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name} ({s.duration_minutes} min - {formatCurrency(s.price)})
@@ -586,7 +583,7 @@ export function ReservationForm({
         </FormField>
 
         {/* Therapist Picker (Search-as-you-type) */}
-        <FormField label="Assigned Therapist" error={fieldErrors.therapist_id?.[0]}>
+        <FormField label={t("reservations.therapist")} error={fieldErrors.therapist_id?.[0]}>
           <SearchablePicker<Therapist>
             value={formData.therapist_id}
             selectedItem={selectedTherapist}
@@ -600,28 +597,28 @@ export function ReservationForm({
             fetchOptions={fetchTherapists}
             getId={(t) => t.id}
             getDisplayValue={(t) => t.name}
-            renderItem={(t) => (
+            renderItem={(th) => (
               <div className="flex items-center gap-2">
                 <span
                   className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: t.color || "#7455A4" }}
+                  style={{ backgroundColor: th.color || "#7455A4" }}
                 />
-                <span className="font-medium text-[#33283D]">{t.name}</span>
-                {!t.is_active && (
-                  <span className="text-[10px] text-gray-500 italic">(inactive)</span>
+                <span className="font-medium text-[#33283D]">{th.name}</span>
+                {!th.is_active && (
+                  <span className="text-[10px] text-gray-500 italic">({t("common.inactive")})</span>
                 )}
               </div>
             )}
-            placeholder="Search and assign therapist..."
+            placeholder={t("reservations.selectTherapist")}
             allowClear
-            clearLabel="Unassigned"
+            clearLabel={t("common.unassigned")}
             error={fieldErrors.therapist_id?.[0]}
           />
         </FormField>
 
         {/* Date & Time Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="Start Date & Time" required error={fieldErrors.start_time?.[0] || fieldErrors.date?.[0]}>
+          <FormField label={t("reservations.startTime")} required error={fieldErrors.start_time?.[0] || fieldErrors.date?.[0]}>
             <input
               type="datetime-local"
               required
@@ -631,7 +628,7 @@ export function ReservationForm({
             />
           </FormField>
 
-          <FormField label="End Date & Time" required error={fieldErrors.end_time?.[0]}>
+          <FormField label={t("reservations.endTime")} required error={fieldErrors.end_time?.[0]}>
             <input
               type="datetime-local"
               required
@@ -673,12 +670,12 @@ export function ReservationForm({
             <div className="flex items-center gap-1.5">
               <Package className="w-4 h-4 text-[#7455A4]" />
               <span className="text-xs font-bold text-[#33283D] uppercase tracking-wider">
-                Products Consumed (Optional)
+                {t("reservations.productsAdded")}
               </span>
             </div>
             {selectedProducts.length > 0 && (
               <span className="text-xs font-semibold text-[#7455A4]">
-                Subtotal: {formatCurrency(productsSubtotal)}
+                {t("common.total")}: {formatCurrency(productsSubtotal)}
               </span>
             )}
           </div>
@@ -695,15 +692,15 @@ export function ReservationForm({
                 <div>
                   <span className="font-medium text-[#33283D]">{p.name}</span>
                   <span className="text-[11px] text-[#7A6F86] block">
-                    {formatCurrency(p.price)} / {p.unit} • In stock: {p.stock_quantity}
+                    {formatCurrency(p.price)} / {p.unit} • {p.stock_quantity}
                   </span>
                 </div>
                 <span className="text-xs font-semibold text-[#7455A4] flex items-center gap-1">
-                  <Plus className="w-3.5 h-3.5" /> Add
+                  <Plus className="w-3.5 h-3.5" />
                 </span>
               </div>
             )}
-            placeholder="Search products to attach (e.g. oil, scrub, towel)..."
+            placeholder={t("reservations.addProductsHint")}
             clearLabel=""
           />
 
@@ -762,7 +759,7 @@ export function ReservationForm({
                         type="button"
                         onClick={() => handleRemoveProduct(item.product.id)}
                         className="p-1 text-[#BE123C] hover:bg-rose-50 rounded cursor-pointer"
-                        title="Remove product"
+                        title={t("common.delete")}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -776,7 +773,7 @@ export function ReservationForm({
           {selectedProducts.length > 0 && (
             <div className="flex items-center justify-between pt-1">
               <span className="text-[11px] text-[#7A6F86]">
-                Suggested Total (Service + Products): <strong>{formatCurrency(suggestedTotal)}</strong>
+                {t("reservations.totalPrice")}: <strong>{formatCurrency(suggestedTotal)}</strong>
               </span>
               <button
                 type="button"
@@ -784,7 +781,7 @@ export function ReservationForm({
                 className="text-xs font-semibold text-[#7455A4] hover:text-[#5E4387] inline-flex items-center gap-1 cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
-                Apply to Total
+                {t("common.update")}
               </button>
             </div>
           )}
@@ -792,18 +789,9 @@ export function ReservationForm({
 
         {/* Total Price */}
         <FormField
-          label="Total Price (MAD)"
+          label={`${t("reservations.totalPrice")} (MAD)`}
           required
           error={fieldErrors.total_price?.[0]}
-          labelExtra={
-            priceAutoUpdated ? (
-              <span className="text-[11px] text-[#7455A4] font-medium animate-pulse">
-                Auto-updated from selected service
-              </span>
-            ) : priceManuallyEdited ? (
-              <span className="text-[11px] text-[#7A6F86]">Custom price set</span>
-            ) : undefined
-          }
         >
           <div className="relative">
             <input
@@ -824,7 +812,7 @@ export function ReservationForm({
 
         {/* Initial Status (only visible in create mode) */}
         {!isEdit && (
-          <FormField label="Initial Status" required>
+          <FormField label={t("common.status")} required>
             <div className="flex gap-3">
               {(["confirmed", "pending"] as ReservationStatus[]).map((st) => (
                 <label
@@ -856,12 +844,12 @@ export function ReservationForm({
         )}
 
         {/* Notes */}
-        <FormField label="Internal Notes (Optional)" error={fieldErrors.notes?.[0]}>
+        <FormField label={t("common.notes")} error={fieldErrors.notes?.[0]}>
           <textarea
             rows={3}
             value={formData.notes}
             onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-            placeholder="Add any special client requests, preferences, or medical notes..."
+            placeholder={t("reservations.notesPlaceholder")}
             className={inputCls("notes")}
           />
         </FormField>

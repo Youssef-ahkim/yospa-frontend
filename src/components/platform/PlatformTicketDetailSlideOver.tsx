@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { Spinner } from "@/components/ui/Spinner";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import {
   Ticket,
   TicketMessage,
@@ -35,6 +36,7 @@ export function PlatformTicketDetailSlideOver({
   onUpdated,
 }: PlatformTicketDetailSlideOverProps) {
   const toast = useToast();
+  const { t, formatDate } = useLocale();
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,11 +93,11 @@ export function PlatformTicketDetailSlideOver({
         }
       );
 
-      toast.success("Ticket updated successfully.");
+      toast.success(t("common.success"));
       setTicket((prev) => (prev ? { ...prev, ...res.ticket } : res.ticket));
       onUpdated();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update ticket.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setUpdatingStatus(false);
     }
@@ -116,7 +118,7 @@ export function PlatformTicketDetailSlideOver({
         body: JSON.stringify({ body: replyBody.trim() }),
       });
 
-      toast.success("Platform reply sent.");
+      toast.success(t("platform.platformReplySent"));
       setReplyBody("");
 
       setTicket((prev) => {
@@ -134,7 +136,7 @@ export function PlatformTicketDetailSlideOver({
       onUpdated();
       setTimeout(scrollToBottom, 50);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to send reply.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setSendingReply(false);
     }
@@ -144,13 +146,11 @@ export function PlatformTicketDetailSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={ticket ? ticket.subject : "Ticket Review"}
+      title={ticket ? ticket.subject : t("tickets.ticketDetails")}
       description={
         ticket
-          ? `Spa: ${ticket.spa?.name || "Unknown Spa"} | Submitter: ${
-              ticket.creator?.name || "User"
-            }`
-          : "Loading..."
+          ? `${t("platform.spas")}: ${ticket.spa?.name || "Spa"} | ${ticket.creator?.name || "User"}`
+          : t("common.loading")
       }
       icon={<LifeBuoy className="w-5 h-5 text-[#7455A4]" />}
       width="max-w-2xl"
@@ -161,7 +161,7 @@ export function PlatformTicketDetailSlideOver({
             onClick={onClose}
             className="px-4 py-2 text-sm font-medium text-[#7A6F86] hover:text-[#33283D] bg-white border border-[#EAE4F2] rounded-xl transition-colors cursor-pointer"
           >
-            Close
+            {t("common.confirm")}
           </button>
         </div>
       }
@@ -169,7 +169,7 @@ export function PlatformTicketDetailSlideOver({
       {loading && !ticket ? (
         <div className="py-20 flex flex-col items-center justify-center text-center">
           <Spinner size="lg" />
-          <p className="mt-3 text-sm text-[#7A6F86]">Loading ticket details...</p>
+          <p className="mt-3 text-sm text-[#7A6F86]">{t("common.loading")}</p>
         </div>
       ) : error ? (
         <div className="py-12 px-4 bg-rose-50 border border-rose-200 rounded-2xl text-center">
@@ -179,7 +179,7 @@ export function PlatformTicketDetailSlideOver({
             onClick={() => ticketId && fetchTicket(ticketId)}
             className="mt-3 px-3.5 py-1.5 text-xs font-medium text-rose-700 bg-white border border-rose-300 rounded-lg shadow-2xs hover:bg-rose-50"
           >
-            Retry
+            {t("common.retry")}
           </button>
         </div>
       ) : ticket ? (
@@ -197,20 +197,20 @@ export function PlatformTicketDetailSlideOver({
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-50 text-[#7455A4] border border-[#C9B8E2]/60">
-                {TICKET_CATEGORIES[ticket.category] || ticket.category}
+                {t(`tickets.categories.${ticket.category}` as const) || TICKET_CATEGORIES[ticket.category] || ticket.category}
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-[#7A6F86] pt-1 border-t border-[#FAF8FC]">
               <span>
-                Creator: <strong>{ticket.creator?.name}</strong> ({ticket.creator?.email})
+                {ticket.creator?.name} ({ticket.creator?.email})
               </span>
               <span>
-                Created: {new Date(ticket.created_at).toLocaleString()}
+                {formatDate(ticket.created_at)}
               </span>
               {ticket.resolved_at && (
                 <span className="text-emerald-700 font-medium">
-                  Resolved: {new Date(ticket.resolved_at).toLocaleString()}
+                  {t("tickets.status.resolved")}: {formatDate(ticket.resolved_at)}
                 </span>
               )}
             </div>
@@ -219,12 +219,12 @@ export function PlatformTicketDetailSlideOver({
           {/* Quick Updater Toolbar */}
           <div className="p-3.5 bg-white border border-[#EAE4F2] rounded-2xl shadow-xs space-y-2">
             <div className="text-xs font-bold text-[#33283D] uppercase tracking-wider">
-              Ticket Controls
+              {t("platform.ticketControls")}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center">
               <div>
                 <label className="block text-[11px] font-medium text-[#7A6F86] mb-1">
-                  Status
+                  {t("tickets.status.label")}
                 </label>
                 <select
                   value={statusVal}
@@ -232,16 +232,16 @@ export function PlatformTicketDetailSlideOver({
                   disabled={updatingStatus}
                   className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#EAE4F2] bg-white text-[#33283D] focus:outline-hidden focus:ring-2 focus:ring-[#7455A4]/20 focus:border-[#7455A4]"
                 >
-                  <option value="open">Open</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="closed">Closed</option>
+                  <option value="open">{t("tickets.status.open")}</option>
+                  <option value="in_progress">{t("tickets.status.in_progress")}</option>
+                  <option value="resolved">{t("tickets.status.resolved")}</option>
+                  <option value="closed">{t("tickets.status.closed")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[11px] font-medium text-[#7A6F86] mb-1">
-                  Priority
+                  {t("tickets.priority.label")}
                 </label>
                 <select
                   value={priorityVal}
@@ -249,9 +249,9 @@ export function PlatformTicketDetailSlideOver({
                   disabled={updatingStatus}
                   className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#EAE4F2] bg-white text-[#33283D] focus:outline-hidden focus:ring-2 focus:ring-[#7455A4]/20 focus:border-[#7455A4]"
                 >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
+                  <option value="low">{t("tickets.priority.low")}</option>
+                  <option value="medium">{t("tickets.priority.medium")}</option>
+                  <option value="high">{t("tickets.priority.high")}</option>
                 </select>
               </div>
 
@@ -266,7 +266,7 @@ export function PlatformTicketDetailSlideOver({
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#7455A4] hover:bg-[#5C3E8C] rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-40"
                 >
                   {updatingStatus ? <Spinner size="sm" /> : <Save className="w-3.5 h-3.5" />}
-                  <span>Save Changes</span>
+                  <span>{t("platform.saveChanges")}</span>
                 </button>
               </div>
             </div>
@@ -275,7 +275,7 @@ export function PlatformTicketDetailSlideOver({
           {/* Conversation Thread */}
           <div className="space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A6F86]">
-              Thread History
+              {t("platform.threadHistory")}
             </h3>
 
             {/* Initial description */}
@@ -286,14 +286,14 @@ export function PlatformTicketDetailSlideOver({
                     {ticket.creator?.name?.slice(0, 2).toUpperCase() || "OP"}
                   </div>
                   <span className="font-semibold text-[#33283D]">
-                    {ticket.creator?.name || "Submitter"}
+                    {ticket.creator?.name || t("tickets.originalPoster")}
                   </span>
                   <span className="px-1.5 py-0.5 rounded-sm bg-gray-100 text-[10px] text-gray-600 uppercase">
                     Spa {ticket.creator?.role || "User"}
                   </span>
                 </div>
                 <span className="text-[11px]">
-                  {new Date(ticket.created_at).toLocaleString()}
+                  {formatDate(ticket.created_at)}
                 </span>
               </div>
               <p className="text-sm text-[#33283D] whitespace-pre-wrap leading-relaxed pt-1">
@@ -322,7 +322,7 @@ export function PlatformTicketDetailSlideOver({
                               <ShieldCheck className="w-3.5 h-3.5" />
                             </div>
                             <span className="font-bold text-[#7455A4]">
-                              Platform Support (You)
+                              {t("tickets.platformSupport")}
                             </span>
                           </>
                         ) : (
@@ -343,7 +343,7 @@ export function PlatformTicketDetailSlideOver({
                       </div>
                       <span className="text-[11px]">
                         {msg.created_at
-                          ? new Date(msg.created_at).toLocaleString()
+                          ? formatDate(msg.created_at)
                           : "Just now"}
                       </span>
                     </div>
@@ -366,29 +366,26 @@ export function PlatformTicketDetailSlideOver({
                 htmlFor="platform-reply-box"
                 className="block text-xs font-semibold text-[#33283D]"
               >
-                Reply to Spa (as Platform Support)
+                {t("tickets.reply")}
               </label>
               <textarea
                 id="platform-reply-box"
                 value={replyBody}
                 onChange={(e) => setReplyBody(e.target.value)}
                 rows={3}
-                placeholder="Type resolution instructions, follow-up questions, or status updates..."
+                placeholder={t("tickets.replyPlaceholder")}
                 maxLength={5000}
                 disabled={sendingReply}
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#EAE4F2] bg-white text-[#33283D] placeholder:text-[#A195AD] focus:outline-hidden focus:ring-2 focus:ring-[#7455A4]/20 focus:border-[#7455A4] resize-y"
               />
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-[#A195AD]">
-                  Replying will mark open tickets as &ldquo;In Progress&rdquo; automatically.
-                </span>
+              <div className="flex items-center justify-end">
                 <button
                   type="submit"
                   disabled={sendingReply || !replyBody.trim()}
                   className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-[#7455A4] hover:bg-[#5C3E8C] rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {sendingReply ? <Spinner size="sm" /> : <Send className="w-3.5 h-3.5" />}
-                  <span>Reply to Spa</span>
+                  <span>{t("tickets.sendReply")}</span>
                 </button>
               </div>
             </form>

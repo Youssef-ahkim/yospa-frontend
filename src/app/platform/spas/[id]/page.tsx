@@ -9,6 +9,7 @@ import { FormField } from "@/components/ui/FormField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { EditPlatformUserSlideOver } from "@/components/platform/EditPlatformUserSlideOver";
 import {
   ArrowLeft,
@@ -46,6 +47,7 @@ function SpaDetailContent({ params }: PageProps) {
   const id = resolvedParams.id;
   const router = useRouter();
   const toast = useToast();
+  const { formatDate } = useLocale();
 
   const [detail, setDetail] = useState<PlatformSpaDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -299,13 +301,7 @@ function SpaDetailContent({ params }: PageProps) {
     deleteDisabledReason = `Cannot delete spa with existing reservations (${counts.reservations} reservation(s)).`;
   }
 
-  const createdFormatted = spa.created_at
-    ? new Date(spa.created_at).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "—";
+  const createdFormatted = formatDate(spa.created_at);
 
   return (
     <div className="space-y-6 text-[#33283D]">

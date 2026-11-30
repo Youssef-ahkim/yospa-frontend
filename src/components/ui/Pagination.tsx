@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLocale } from "@/i18n";
 
 export interface PaginationProps {
   currentPage: number;
@@ -30,10 +31,31 @@ export function Pagination({
   disabled = false,
   className = "",
 }: PaginationProps) {
+  const { locale } = useLocale();
   if (total <= 0) return null;
 
   const safeLastPage = Math.max(1, lastPage);
   const hasFromTo = from != null && to != null;
+
+  const countText = hasFromTo ? (
+    locale === "fr" ? (
+      <span>
+        Affichage de <strong className="text-[#33283D] font-semibold">{from}</strong>-
+        <strong className="text-[#33283D] font-semibold">{to}</strong> sur{" "}
+        <strong className="text-[#33283D] font-semibold">{total}</strong>
+      </span>
+    ) : (
+      <span>
+        Showing <strong className="text-[#33283D] font-semibold">{from}</strong>-
+        <strong className="text-[#33283D] font-semibold">{to}</strong> of{" "}
+        <strong className="text-[#33283D] font-semibold">{total}</strong>
+      </span>
+    )
+  ) : (
+    <span>
+      Total: <strong className="text-[#33283D] font-semibold">{total}</strong>
+    </span>
+  );
 
   return (
     <div
@@ -42,17 +64,7 @@ export function Pagination({
       {/* Left section: Counts and Per-page select */}
       <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
         <div>
-          {hasFromTo ? (
-            <span>
-              Showing <strong className="text-[#33283D] font-semibold">{from}</strong>-
-              <strong className="text-[#33283D] font-semibold">{to}</strong> of{" "}
-              <strong className="text-[#33283D] font-semibold">{total}</strong>
-            </span>
-          ) : (
-            <span>
-              Total: <strong className="text-[#33283D] font-semibold">{total}</strong>
-            </span>
-          )}
+          {countText}
         </div>
 
         {onPerPageChange && (

@@ -5,10 +5,12 @@ import { useToast } from "@/context/ToastContext";
 import { apiFetch, ApiError } from "@/lib/api";
 import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
+import { useLocale } from "@/i18n";
 import { KeyRound, Eye, EyeOff } from "lucide-react";
 
 export function ChangePasswordCard() {
   const toast = useToast();
+  const { t } = useLocale();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
@@ -57,7 +59,7 @@ export function ChangePasswordCard() {
         body: JSON.stringify(payload),
       });
 
-      toast.success("Password updated. Other devices were signed out.");
+      toast.success(t("settings.passwordUpdated"));
       setCurrentPassword("");
       setPassword("");
       setPasswordConfirmation("");
@@ -77,13 +79,13 @@ export function ChangePasswordCard() {
             toast.error(err.errors[unknownFields[0]][0] || err.message);
           }
         } else if (err.status === 429) {
-          toast.error(err.message || "Too many attempts. Please try again later.");
+          toast.error(err.message || t("auth.rateLimit"));
         } else {
-          toast.error(err.message || "Failed to update password.");
+          toast.error(err.message || t("common.error"));
         }
       } else {
         toast.error(
-          err instanceof Error ? err.message : "Failed to update password."
+          err instanceof Error ? err.message : t("common.error")
         );
       }
     } finally {
@@ -99,9 +101,9 @@ export function ChangePasswordCard() {
             <KeyRound className="w-3.5 h-3.5 text-[#7455A4]" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-[#1A1626]">Change Password</h2>
+            <h2 className="text-sm font-semibold text-[#1A1626]">{t("settings.securitySection")}</h2>
             <p className="text-xs text-[#7A6F86]">
-              Update your account password. Updating will sign out other devices.
+              {t("settings.securityDesc")}
             </p>
           </div>
         </div>
@@ -110,7 +112,7 @@ export function ChangePasswordCard() {
       <form onSubmit={handlePasswordSubmit} className="p-6 space-y-4">
         {/* Current Password */}
         <FormField
-          label="Current Password"
+          label={t("settings.currentPassword")}
           required
           error={fieldErrors.current_password?.[0]}
         >
@@ -129,7 +131,7 @@ export function ChangePasswordCard() {
                   });
                 }
               }}
-              placeholder="Enter your current password"
+              placeholder="••••••••"
               className={`w-full pl-3.5 pr-10 py-2.5 border rounded-xl text-sm transition-all focus:outline-none focus:ring-2 bg-white ${
                 fieldErrors.current_password
                   ? "border-red-300 focus:ring-red-500 focus:border-red-500 bg-red-50"
@@ -149,7 +151,7 @@ export function ChangePasswordCard() {
 
         {/* New Password */}
         <FormField
-          label="New Password"
+          label={t("settings.newPassword")}
           required
           error={fieldErrors.password?.[0]}
         >
@@ -170,7 +172,7 @@ export function ChangePasswordCard() {
                     });
                   }
                 }}
-                placeholder="At least 8 characters"
+                placeholder="••••••••"
                 className={`w-full pl-3.5 pr-10 py-2.5 border rounded-xl text-sm transition-all focus:outline-none focus:ring-2 bg-white ${
                   fieldErrors.password
                     ? "border-red-300 focus:ring-red-500 focus:border-red-500 bg-red-50"
@@ -186,13 +188,13 @@ export function ChangePasswordCard() {
                 {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-            <p className="text-[11px] text-[#7A6F86]">Must be at least 8 characters long</p>
+            <p className="text-[11px] text-[#7A6F86]">At least 8 characters</p>
           </div>
         </FormField>
 
         {/* Confirm New Password */}
         <FormField
-          label="Confirm New Password"
+          label={t("settings.confirmPassword")}
           required
           error={fieldErrors.password_confirmation?.[0]}
         >
@@ -212,7 +214,7 @@ export function ChangePasswordCard() {
                   });
                 }
               }}
-              placeholder="Re-enter your new password"
+              placeholder="••••••••"
               className={`w-full pl-3.5 pr-10 py-2.5 border rounded-xl text-sm transition-all focus:outline-none focus:ring-2 bg-white ${
                 fieldErrors.password_confirmation
                   ? "border-red-300 focus:ring-red-500 focus:border-red-500 bg-red-50"
@@ -237,7 +239,7 @@ export function ChangePasswordCard() {
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-xs cursor-pointer min-h-[40px]"
           >
             {isSaving && <Spinner className="w-4 h-4" />}
-            <span>{isSaving ? "Updating Password..." : "Update Password"}</span>
+            <span>{isSaving ? t("common.updating") : t("settings.updatePassword")}</span>
           </button>
         </div>
       </form>

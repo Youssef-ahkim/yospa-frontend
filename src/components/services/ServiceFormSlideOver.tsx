@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { apiFetch, ApiError } from "@/lib/api";
 import { Service } from "@/types";
 import { Edit3, Plus } from "lucide-react";
@@ -23,6 +24,7 @@ export function ServiceFormSlideOver({
   onSuccess,
 }: ServiceFormSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
   const isEdit = Boolean(service);
 
   const [formData, setFormData] = useState({
@@ -148,12 +150,7 @@ export function ServiceFormSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={isEdit ? "Edit Service" : "New Service"}
-      description={
-        isEdit
-          ? "Update treatment details, duration, price, and visibility"
-          : "Add a new spa treatment or service to your catalog"
-      }
+      title={isEdit ? t("services.editService") : t("services.newService")}
       icon={
         isEdit ? (
           <Edit3 className="w-4 h-4 text-[#7455A4]" />
@@ -169,7 +166,7 @@ export function ServiceFormSlideOver({
             disabled={isSubmitting}
             className="flex-1 py-2.5 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer disabled:opacity-60"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -178,14 +175,14 @@ export function ServiceFormSlideOver({
             className="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
             {isSubmitting && <Spinner className="w-4 h-4" />}
-            <span>{isSubmitting ? "Saving..." : isEdit ? "Save Changes" : "Create Service"}</span>
+            <span>{isSubmitting ? t("common.saving") : isEdit ? t("common.update") : t("common.create")}</span>
           </button>
         </div>
       }
     >
       <form id="service-form" onSubmit={handleSubmit} className="space-y-5">
         {/* Service Name */}
-        <FormField label="Service Name" required error={fieldErrors.name?.[0]}>
+        <FormField label={t("services.serviceName")} required error={fieldErrors.name?.[0]}>
           <input
             type="text"
             required
@@ -193,13 +190,13 @@ export function ServiceFormSlideOver({
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             className={inputClass("name")}
-            placeholder="e.g. Signature Hammam & Scrub"
+            placeholder="Signature Hammam"
           />
         </FormField>
 
         {/* Duration and Price Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="Duration (minutes)" required error={fieldErrors.duration_minutes?.[0]}>
+          <FormField label={t("services.durationMinutes")} required error={fieldErrors.duration_minutes?.[0]}>
             <input
               type="number"
               required
@@ -213,7 +210,7 @@ export function ServiceFormSlideOver({
             />
           </FormField>
 
-          <FormField label="Price (MAD)" required error={fieldErrors.price?.[0]}>
+          <FormField label={`${t("services.price")} (MAD)`} required error={fieldErrors.price?.[0]}>
             <input
               type="number"
               required
@@ -228,14 +225,14 @@ export function ServiceFormSlideOver({
         </div>
 
         {/* Description */}
-        <FormField label="Description" error={fieldErrors.description?.[0]}>
+        <FormField label={t("common.description")} error={fieldErrors.description?.[0]}>
           <textarea
             rows={3}
             maxLength={2000}
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             className="w-full px-3.5 py-2.5 border border-[#EAE4F2] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7455A4] focus:border-[#7455A4] hover:border-[#C9B8E2] bg-white text-[#33283D] placeholder-[#7A6F86]/60 transition-colors resize-none"
-            placeholder="Brief overview of the treatment ritual, benefits, and special techniques..."
+            placeholder={t("common.description")}
           />
         </FormField>
 
@@ -243,9 +240,9 @@ export function ServiceFormSlideOver({
         <div className="pt-1">
           <div className="flex items-center justify-between p-3.5 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl">
             <div className="space-y-0.5 pr-4">
-              <span className="text-sm font-semibold text-[#33283D]">Active for bookings</span>
+              <span className="text-sm font-semibold text-[#33283D]">{t("services.isActive")}</span>
               <p className="text-xs text-[#7A6F86]">
-                When active, this service is available for scheduling appointments.
+                {t("services.activeDesc")}
               </p>
             </div>
             <button

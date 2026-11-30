@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { Spinner } from "@/components/ui/Spinner";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import {
   Ticket,
   TicketMessage,
@@ -36,6 +37,7 @@ export function TicketDetailSlideOver({
   onUpdated,
 }: TicketDetailSlideOverProps) {
   const toast = useToast();
+  const { t, formatDate } = useLocale();
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +88,7 @@ export function TicketDetailSlideOver({
         body: JSON.stringify({ body: replyBody.trim() }),
       });
 
-      toast.success("Message sent.");
+      toast.success(t("common.success"));
       setReplyBody("");
 
       setTicket((prev) => {
@@ -102,7 +104,7 @@ export function TicketDetailSlideOver({
       onUpdated();
       setTimeout(scrollToBottom, 50);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to send message.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setSending(false);
     }
@@ -118,11 +120,11 @@ export function TicketDetailSlideOver({
         { method: "PATCH" }
       );
 
-      toast.success("Ticket closed successfully.");
+      toast.success(t("common.success"));
       setTicket((prev) => (prev ? { ...prev, status: "closed" } : res.ticket));
       onUpdated();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to close ticket.");
+      toast.error(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setClosing(false);
     }
@@ -135,13 +137,11 @@ export function TicketDetailSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={ticket ? ticket.subject : "Ticket Details"}
+      title={ticket ? ticket.subject : t("tickets.ticketDetails")}
       description={
         ticket
-          ? `Created by ${ticket.creator?.name || "User"} on ${new Date(
-              ticket.created_at
-            ).toLocaleDateString()}`
-          : "Loading details..."
+          ? `${t("tickets.openedBy", { name: ticket.creator?.name || "User", date: formatDate(ticket.created_at) })}`
+          : t("common.loading")
       }
       icon={<LifeBuoy className="w-5 h-5 text-[#7455A4]" />}
       width="max-w-2xl"
@@ -156,7 +156,7 @@ export function TicketDetailSlideOver({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
               >
                 {closing ? <Spinner size="sm" /> : <XCircle className="w-3.5 h-3.5" />}
-                <span>Close Ticket</span>
+                <span>{t("tickets.closeTicket")}</span>
               </button>
             )}
           </div>
@@ -165,7 +165,7 @@ export function TicketDetailSlideOver({
             onClick={onClose}
             className="px-4 py-2 text-sm font-medium text-[#7A6F86] hover:text-[#33283D] bg-white border border-[#EAE4F2] rounded-xl transition-colors cursor-pointer"
           >
-            Done
+            {t("common.confirm")}
           </button>
         </div>
       }
@@ -173,7 +173,7 @@ export function TicketDetailSlideOver({
       {loading && !ticket ? (
         <div className="py-20 flex flex-col items-center justify-center text-center">
           <Spinner size="lg" />
-          <p className="mt-3 text-sm text-[#7A6F86]">Loading ticket details...</p>
+          <p className="mt-3 text-sm text-[#7A6F86]">{t("common.loading")}</p>
         </div>
       ) : error ? (
         <div className="py-12 px-4 bg-rose-50 border border-rose-200 rounded-2xl text-center">
@@ -183,7 +183,7 @@ export function TicketDetailSlideOver({
             onClick={() => ticketId && fetchTicket(ticketId)}
             className="mt-3 px-3.5 py-1.5 text-xs font-medium text-rose-700 bg-white border border-rose-300 rounded-lg shadow-2xs hover:bg-rose-50"
           >
-            Retry
+            {t("common.retry")}
           </button>
         </div>
       ) : ticket ? (
@@ -195,7 +195,7 @@ export function TicketDetailSlideOver({
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${statusConfig.badgeClass}`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotClass}`} />
-                {statusConfig.label}
+                {t(`tickets.status.${ticket.status}` as const) || statusConfig.label}
               </span>
             )}
 
@@ -203,18 +203,18 @@ export function TicketDetailSlideOver({
               <span
                 className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${priorityConfig.badgeClass}`}
               >
-                Priority: {priorityConfig.label}
+                {t("tickets.priority.label")}: {t(`tickets.priority.${ticket.priority}` as const) || priorityConfig.label}
               </span>
             )}
 
             <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-purple-50 text-[#7455A4] border border-[#C9B8E2]/60">
-              {TICKET_CATEGORIES[ticket.category] || ticket.category}
+              {t(`tickets.categories.${ticket.category}` as const) || TICKET_CATEGORIES[ticket.category] || ticket.category}
             </span>
 
             {ticket.resolved_at && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                 <CheckCircle className="w-3 h-3 text-emerald-600" />
-                Resolved {new Date(ticket.resolved_at).toLocaleDateString()}
+                {t("tickets.status.resolved")} {formatDate(ticket.resolved_at)}
               </span>
             )}
           </div>
@@ -222,7 +222,7 @@ export function TicketDetailSlideOver({
           {/* Conversation Thread */}
           <div className="space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A6F86]">
-              Conversation History
+              {t("tickets.conversationHistory")}
             </h3>
 
             {/* Initial description from creator */}
@@ -233,7 +233,7 @@ export function TicketDetailSlideOver({
                     {ticket.creator?.name?.slice(0, 2).toUpperCase() || "OP"}
                   </div>
                   <span className="font-semibold text-[#33283D]">
-                    {ticket.creator?.name || "Original Poster"}
+                    {ticket.creator?.name || t("tickets.originalPoster")}
                   </span>
                   <span className="px-1.5 py-0.5 rounded-sm bg-gray-100 text-[10px] text-gray-600 uppercase">
                     {ticket.creator?.role || "Author"}
@@ -241,7 +241,7 @@ export function TicketDetailSlideOver({
                 </div>
                 <span className="flex items-center gap-1 text-[11px]">
                   <Clock className="w-3 h-3" />
-                  {new Date(ticket.created_at).toLocaleString()}
+                  {formatDate(ticket.created_at)}
                 </span>
               </div>
               <p className="text-sm text-[#33283D] whitespace-pre-wrap leading-relaxed pt-1">
@@ -270,10 +270,10 @@ export function TicketDetailSlideOver({
                               <ShieldCheck className="w-3.5 h-3.5" />
                             </div>
                             <span className="font-bold text-[#7455A4]">
-                              YoSpa Platform Support
+                              {t("tickets.platformSupport")}
                             </span>
                             <span className="px-2 py-0.5 rounded-full bg-[#7455A4]/15 text-[#7455A4] font-bold text-[10px] border border-[#7455A4]/30">
-                              Support Team
+                              {t("tickets.supportTeam")}
                             </span>
                           </>
                         ) : (
@@ -295,7 +295,7 @@ export function TicketDetailSlideOver({
                       <span className="flex items-center gap-1 text-[11px]">
                         <Clock className="w-3 h-3" />
                         {msg.created_at
-                          ? new Date(msg.created_at).toLocaleString()
+                          ? formatDate(msg.created_at)
                           : "Just now"}
                       </span>
                     </div>
@@ -316,10 +316,7 @@ export function TicketDetailSlideOver({
             {ticket.status === "closed" ? (
               <div className="p-4 bg-gray-50 border border-gray-200 rounded-2xl text-center">
                 <p className="text-xs font-semibold text-gray-600">
-                  This ticket is closed and can no longer receive replies.
-                </p>
-                <p className="text-[11px] text-gray-400 mt-1">
-                  If you have a new question or issue, please open a new support ticket.
+                  {t("tickets.closeTicket")}
                 </p>
               </div>
             ) : (
@@ -328,14 +325,14 @@ export function TicketDetailSlideOver({
                   htmlFor="tenant-reply-box"
                   className="block text-xs font-semibold text-[#33283D]"
                 >
-                  Write a reply
+                  {t("tickets.reply")}
                 </label>
                 <textarea
                   id="tenant-reply-box"
                   value={replyBody}
                   onChange={(e) => setReplyBody(e.target.value)}
                   rows={3}
-                  placeholder="Provide additional details or respond to support..."
+                  placeholder={t("tickets.replyPlaceholder")}
                   maxLength={5000}
                   disabled={sending}
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#EAE4F2] bg-white text-[#33283D] placeholder:text-[#A195AD] focus:outline-hidden focus:ring-2 focus:ring-[#7455A4]/20 focus:border-[#7455A4] resize-y"
@@ -347,7 +344,7 @@ export function TicketDetailSlideOver({
                     className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-[#7455A4] hover:bg-[#5C3E8C] rounded-xl transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   >
                     {sending ? <Spinner size="sm" /> : <Send className="w-3.5 h-3.5" />}
-                    <span>Send Reply</span>
+                    <span>{t("tickets.sendReply")}</span>
                   </button>
                 </div>
               </form>

@@ -5,6 +5,7 @@ import { SlideOver } from "@/components/ui/SlideOver";
 import { FormField } from "@/components/ui/FormField";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useLocale } from "@/i18n";
 import { apiFetch, ApiError } from "@/lib/api";
 import { Staff, Role } from "@/types";
 import { usePermissions, getAllowedRolesForCaller } from "@/lib/permissions";
@@ -26,6 +27,7 @@ export function StaffFormSlideOver({
   onSuccess,
 }: StaffFormSlideOverProps) {
   const toast = useToast();
+  const { t } = useLocale();
   const { role: callerRole, canEditAccount } = usePermissions();
   const isEdit = Boolean(staff);
 
@@ -80,12 +82,12 @@ export function StaffFormSlideOver({
   const allowedRoles = getAllowedRolesForCaller(callerRole);
   const roleDescriptions: Record<string, { label: string; description: string }> = {
     staff: {
-      label: "Staff",
-      description: "Can manage reservations & clients; read-only services/therapists.",
+      label: t("staff.roles.staff"),
+      description: t("staff.roleDescriptions.staff"),
     },
     admin: {
-      label: "Admin",
-      description: "Can manage services, therapists, and staff accounts.",
+      label: t("staff.roles.admin"),
+      description: t("staff.roleDescriptions.admin"),
     },
   };
 
@@ -102,14 +104,14 @@ export function StaffFormSlideOver({
     const errors: Record<string, string[]> = {};
     const trimmedName = formData.name.trim();
     if (!trimmedName) {
-      errors.name = ["Name is required."];
+      errors.name = [t("common.required")];
     } else if (trimmedName.length > 255) {
       errors.name = ["Name must not exceed 255 characters."];
     }
 
     const trimmedEmail = formData.email.trim();
     if (!trimmedEmail) {
-      errors.email = ["Email is required."];
+      errors.email = [t("common.required")];
     } else if (!EMAIL_REGEX.test(trimmedEmail)) {
       errors.email = ["Please enter a valid email address."];
     }
@@ -117,7 +119,7 @@ export function StaffFormSlideOver({
     const trimmedPassword = formData.password.trim();
     if (!isEdit) {
       if (!trimmedPassword) {
-        errors.password = ["Password is required."];
+        errors.password = [t("common.required")];
       } else if (trimmedPassword.length < 8) {
         errors.password = ["Password must be at least 8 characters."];
       }
@@ -127,7 +129,7 @@ export function StaffFormSlideOver({
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      toast.error("Please review the highlighted form errors.");
+      toast.error(t("common.error"));
       return;
     }
 
@@ -165,7 +167,7 @@ export function StaffFormSlideOver({
 
       const saved = response.staff || (response as unknown as Staff);
       toast.success(
-        response.message || (isEdit ? "Staff account updated successfully." : "Staff account created successfully.")
+        response.message || t("common.success")
       );
       onSuccess(saved, isEdit);
       onClose();
@@ -179,10 +181,10 @@ export function StaffFormSlideOver({
         } else if (err.errors.role) {
           toast.error(err.errors.role[0]);
         } else {
-          toast.error("Validation error. Please check your inputs.");
+          toast.error(t("common.error"));
         }
       } else {
-        toast.error(err instanceof Error ? err.message : "Failed to save staff account. Please try again.");
+        toast.error(err instanceof Error ? err.message : t("common.error"));
       }
     } finally {
       setIsSubmitting(false);
@@ -200,11 +202,11 @@ export function StaffFormSlideOver({
     <SlideOver
       open={open}
       onClose={onClose}
-      title={isEdit ? "Edit Staff Member" : "New Staff Account"}
+      title={isEdit ? t("staff.editStaff") : t("staff.newStaff")}
       description={
         isEdit
-          ? `Update account details and credentials for ${staff?.name}`
-          : "Create a new user account with assigned role and login credentials"
+          ? `${staff?.name}`
+          : t("staff.subtitle")
       }
       icon={
         isEdit ? (
@@ -222,7 +224,7 @@ export function StaffFormSlideOver({
             disabled={isSubmitting}
             className="flex-1 py-2.5 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer disabled:opacity-60"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -232,7 +234,7 @@ export function StaffFormSlideOver({
           >
             {isSubmitting && <Spinner className="w-4 h-4" />}
             <span>
-              {isSubmitting ? "Saving..." : isEdit ? "Save Changes" : "Create Account"}
+              {isSubmitting ? t("common.saving") : isEdit ? t("products.saveChanges") : t("staff.newAccount")}
             </span>
           </button>
         </div>
@@ -240,7 +242,7 @@ export function StaffFormSlideOver({
     >
       <form id="staff-form" onSubmit={handleSubmit} className="space-y-5">
         {/* Full Name */}
-        <FormField label="Full Name" required error={fieldErrors.name?.[0]}>
+        <FormField label={t("auth.name")} required error={fieldErrors.name?.[0]}>
           <input
             type="text"
             required
@@ -254,7 +256,7 @@ export function StaffFormSlideOver({
         </FormField>
 
         {/* Email Address */}
-        <FormField label="Email Address" required error={fieldErrors.email?.[0]}>
+        <FormField label={t("common.email")} required error={fieldErrors.email?.[0]}>
           <input
             type="email"
             required
@@ -267,7 +269,7 @@ export function StaffFormSlideOver({
         </FormField>
 
         {/* Role Selection */}
-        <FormField label="Access Role" required error={fieldErrors.role?.[0]}>
+        <FormField label={t("auth.role")} required error={fieldErrors.role?.[0]}>
           <div className="space-y-2">
             <select
               value={formData.role}
@@ -289,7 +291,7 @@ export function StaffFormSlideOver({
             {isEdit && !editPermission.canChangeRole && (
               <p className="text-[11px] text-amber-700 flex items-center gap-1">
                 <Info className="w-3 h-3 flex-shrink-0" />
-                <span>{editPermission.reason || "You cannot change the role of your own account."}</span>
+                <span>{editPermission.reason}</span>
               </p>
             )}
             <p className="text-[11px] text-[#7A6F86]">
@@ -303,12 +305,12 @@ export function StaffFormSlideOver({
           <div className="p-3.5 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl text-xs text-[#7A6F86] flex items-start gap-2">
             <Info className="w-4 h-4 text-[#7455A4] flex-shrink-0 mt-0.5" />
             <span>
-              {editPermission.reason || "To change your password, use the Change Password card in Settings or Account."}
+              {editPermission.reason || t("settings.securityDesc")}
             </span>
           </div>
         ) : (
           <FormField
-            label={isEdit ? "New Password" : "Password"}
+            label={isEdit ? t("settings.newPassword") : t("auth.password")}
             required={!isEdit}
             error={fieldErrors.password?.[0]}
           >
@@ -320,7 +322,7 @@ export function StaffFormSlideOver({
                   minLength={8}
                   value={formData.password}
                   onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
-                  placeholder={isEdit ? "Leave blank to keep current password" : "At least 8 characters"}
+                  placeholder={isEdit ? t("staff.newPasswordHint") : t("staff.newPasswordPlaceholder")}
                   className={`${inputClass("password")} pr-10`}
                 />
                 <button
@@ -332,24 +334,19 @@ export function StaffFormSlideOver({
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {isEdit && (
-                <p className="text-[11px] text-[#7A6F86]">
-                  Only enter a password if you want to reset credentials for this user.
-                </p>
-              )}
             </div>
           </FormField>
         )}
 
-        {/* Active Status Switch (in edit mode or always) */}
+        {/* Active Status Switch */}
         <div className="pt-1">
           <div className="flex items-center justify-between p-3.5 bg-[#FAF8FC] border border-[#EAE4F2] rounded-xl">
             <div className="space-y-0.5 pr-4">
-              <span className="text-sm font-semibold text-[#33283D]">Account Active</span>
+              <span className="text-sm font-semibold text-[#33283D]">{t("staff.accountActive")}</span>
               <p className="text-xs text-[#7A6F86]">
                 {formData.is_active
-                  ? "User is authorized to sign in and perform actions."
-                  : "Deactivated user. Tokens revoked and logins blocked."}
+                  ? t("staff.accountActiveDesc")
+                  : t("staff.accountInactiveDesc")}
               </p>
             </div>
             <button
@@ -365,11 +362,6 @@ export function StaffFormSlideOver({
               className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#7455A4] focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed ${
                 formData.is_active ? "bg-[#7455A4]" : "bg-gray-300"
               }`}
-              title={
-                isEdit && !editPermission.canDeactivate
-                  ? editPermission.reason || "You cannot deactivate your own account."
-                  : undefined
-              }
             >
               <span
                 className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
@@ -378,12 +370,6 @@ export function StaffFormSlideOver({
               />
             </button>
           </div>
-          {isEdit && !editPermission.canDeactivate && (
-            <p className="text-[11px] text-amber-700 flex items-center gap-1 mt-1">
-              <Info className="w-3 h-3 flex-shrink-0" />
-              <span>{editPermission.reason || "You cannot deactivate your own account."}</span>
-            </p>
-          )}
         </div>
       </form>
     </SlideOver>
