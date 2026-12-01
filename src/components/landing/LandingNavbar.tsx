@@ -21,15 +21,15 @@ export function LandingNavbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-[#FAF8FC]/85 backdrop-blur-xl border-b border-[#EAE4F2]/80">
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         {/* Brand */}
         <Link href="/" className="flex items-center shrink-0">
           <Image
             src="/logo.png"
             alt="YoSpa"
-            height={40}
-            width={Math.round((40 * 1672) / 941)}
-            className="h-9 sm:h-10 w-auto object-contain"
+            height={64}
+            width={Math.round((64 * 1672) / 941)}
+            className="h-14 sm:h-16 w-auto object-contain"
             priority
           />
         </Link>

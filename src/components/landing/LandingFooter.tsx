@@ -29,9 +29,9 @@ export function LandingFooter() {
               <Image
                 src="/logo.png"
                 alt="YoSpa"
-                height={38}
-                width={Math.round((38 * 1672) / 941)}
-                className="h-9 w-auto object-contain"
+                height={64}
+                width={Math.round((64 * 1672) / 941)}
+                className="h-14 sm:h-16 w-auto object-contain"
               />
             </Link>
             <p className="text-sm text-[#7A6F86] leading-relaxed max-w-sm">
