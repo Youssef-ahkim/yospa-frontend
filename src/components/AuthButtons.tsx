@@ -10,14 +10,14 @@ export function NavAuthButton() {
   const { t } = useLocale();
 
   if (isLoading) {
-    return <div className="h-9 w-20 bg-gray-100 rounded-lg animate-pulse" />;
+    return <div className="h-9 w-24 bg-[#F0EAF7] rounded-xl animate-pulse" />;
   }
 
   if (user) {
     return (
       <Link
         href="/dashboard"
-        className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors"
+        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] shadow-sm shadow-[#7455A4]/20 transition-all"
       >
         <LayoutDashboard className="w-4 h-4" />
         {t("landing.dashboard")}
@@ -28,7 +28,7 @@ export function NavAuthButton() {
   return (
     <Link
       href="/login"
-      className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors"
+      className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] shadow-sm shadow-[#7455A4]/20 transition-all"
     >
       {t("landing.signIn")}
     </Link>
@@ -40,15 +40,16 @@ export function HeroAuthButton() {
   const { t } = useLocale();
 
   if (isLoading) {
-    return <div className="h-12 w-36 bg-gray-100 rounded-xl animate-pulse" />;
+    return <div className="h-12 w-44 bg-[#F0EAF7] rounded-xl animate-pulse" />;
   }
 
   if (user) {
     return (
       <Link
         href="/dashboard"
-        className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-transparent rounded-xl text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all"
+        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] shadow-lg shadow-[#7455A4]/25 transition-all"
       >
+        <LayoutDashboard className="w-4 h-4" />
         {t("landing.dashboard")}
         <ArrowRight className="w-4 h-4" />
       </Link>
@@ -58,7 +59,7 @@ export function HeroAuthButton() {
   return (
     <Link
       href="/login"
-      className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-transparent rounded-xl text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all"
+      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] shadow-lg shadow-[#7455A4]/25 transition-all"
     >
       {t("landing.getStarted")}
       <ArrowRight className="w-4 h-4" />
@@ -73,7 +74,7 @@ export function FooterAuthLink() {
   return (
     <Link
       href={user ? "/dashboard" : "/login"}
-      className="hover:text-gray-900 transition-colors"
+      className="text-sm text-[#7A6F86] hover:text-[#33283D] transition-colors"
     >
       {user ? t("landing.dashboard") : t("landing.signIn")}
     </Link>

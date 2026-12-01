@@ -1,160 +1,35 @@
 "use client";
 
-import Link from "next/link";
-import { Users, Calendar, ShieldCheck, Sparkles, ArrowRight, Zap } from "lucide-react";
-import { NavAuthButton, HeroAuthButton, FooterAuthLink } from "@/components/AuthButtons";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
-import { useLocale } from "@/i18n";
+import { useState } from "react";
+import { LandingNavbar } from "@/components/landing/LandingNavbar";
+import { LandingHero } from "@/components/landing/LandingHero";
+import { LandingMetrics } from "@/components/landing/LandingMetrics";
+import { LandingFeatures } from "@/components/landing/LandingFeatures";
+import { LandingWorkflow } from "@/components/landing/LandingWorkflow";
+import { LandingPricing } from "@/components/landing/LandingPricing";
+import { LandingFaqAndContact } from "@/components/landing/LandingFaqAndContact";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export default function LandingPage() {
-  const { t } = useLocale();
+  const [selectedPlan, setSelectedPlan] = useState("");
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100/80">
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center shadow-md shadow-indigo-200/50">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-lg font-bold tracking-tight text-gray-900">Yospa</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-            <NavAuthButton />
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#FAF8FC] text-[#33283D] flex flex-col">
+      <LandingNavbar />
 
-      {/* Hero */}
       <main className="flex-1">
-        <div className="relative overflow-hidden">
-          {/* Background gradient blobs */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-gradient-to-br from-indigo-100 to-violet-100 rounded-full blur-3xl opacity-60" />
-            <div className="absolute top-20 -left-20 w-96 h-96 bg-gradient-to-br from-blue-50 to-indigo-100 rounded-full blur-3xl opacity-50" />
-          </div>
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-36 text-center">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-xs font-semibold uppercase tracking-wider mb-8 shadow-sm">
-              <Zap className="w-3.5 h-3.5 fill-indigo-500 text-indigo-500" />
-              {t("landing.heroBadge")}
-            </div>
-            <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight text-gray-900 max-w-4xl mx-auto leading-[1.08]">
-              {t("landing.heroTitle")}{" "}
-              <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                {t("landing.heroTitleHighlight")}
-              </span>
-            </h1>
-            <p className="mt-7 text-lg sm:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-              {t("landing.heroSubtitle")}
-            </p>
-            <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-              <HeroAuthButton />
-              <Link
-                href="#features"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-base font-medium text-gray-700 bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50 shadow-sm transition-all"
-              >
-                {t("landing.seeFeatures")}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            {/* Stats row */}
-            <div className="mt-16 flex flex-wrap justify-center gap-8 sm:gap-16">
-              {[
-                { label: t("landing.statClients"), value: "10,000+" },
-                { label: t("landing.statReservations"), value: "50,000+" },
-                { label: t("landing.statUptime"), value: "99.9%" },
-              ].map((stat) => (
-                <div key={stat.label} className="text-center">
-                  <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                  <p className="text-xs text-gray-400 mt-1 font-medium">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Features Grid */}
-        <div id="features" className="py-24 border-t border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-14">
-              <h2 className="text-3xl font-bold text-gray-900 tracking-tight">
-                {t("landing.featuresTitle")}
-              </h2>
-              <p className="mt-3 text-gray-500 text-base max-w-xl mx-auto">
-                {t("landing.featuresSubtitle")}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  icon: Users,
-                  title: t("landing.featureClientsTitle"),
-                  description: t("landing.featureClientsDesc"),
-                  color: "indigo",
-                },
-                {
-                  icon: Calendar,
-                  title: t("landing.featureReservationsTitle"),
-                  description: t("landing.featureReservationsDesc"),
-                  color: "violet",
-                },
-                {
-                  icon: ShieldCheck,
-                  title: t("landing.featureAnalyticsTitle"),
-                  description: t("landing.featureAnalyticsDesc"),
-                  color: "blue",
-                },
-              ].map(({ icon: Icon, title, description, color }) => (
-                <div
-                  key={title}
-                  className="group bg-white p-7 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all duration-200 space-y-4"
-                >
-                  <div className={`w-11 h-11 rounded-xl bg-${color}-50 flex items-center justify-center text-${color}-600 group-hover:bg-${color}-100 transition-colors`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-semibold text-gray-900">{title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">{description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* CTA Section */}
-        <div className="py-20 border-t border-gray-100 bg-gradient-to-br from-indigo-600 to-violet-700">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              {t("landing.ctaTitle")}
-            </h2>
-            <p className="mt-4 text-indigo-200 text-base">
-              {t("landing.ctaSubtitle")}
-            </p>
-            <div className="mt-8">
-              <HeroAuthButton />
-            </div>
-          </div>
-        </div>
+        <LandingHero />
+        <LandingMetrics />
+        <LandingFeatures />
+        <LandingWorkflow />
+        <LandingPricing onSelectPlan={setSelectedPlan} />
+        <LandingFaqAndContact
+          selectedPlan={selectedPlan}
+          onSelectPlan={setSelectedPlan}
+        />
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-gray-100">
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-400">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-md flex items-center justify-center">
-              <Sparkles className="w-3 h-3 text-white" />
-            </div>
-            <span>© 2026 Yospa. {t("landing.footerRights")}</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <FooterAuthLink />
-          </div>
-        </div>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }
