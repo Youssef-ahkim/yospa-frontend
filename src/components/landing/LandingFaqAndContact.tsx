@@ -136,7 +136,7 @@ export function LandingFaqAndContact({
 
               <div className="space-y-3.5">
                 <a
-                  href="https://wa.me/212600000000"
+                  href="https://wa.me/212787724597"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
@@ -172,7 +172,7 @@ export function LandingFaqAndContact({
                 </a>
 
                 <a
-                  href="tel:+212522000000"
+                  href="tel:+212787724597"
                   className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/15 text-[#C9B8E2] flex items-center justify-center shrink-0">
