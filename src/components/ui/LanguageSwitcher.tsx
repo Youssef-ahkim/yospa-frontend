@@ -67,7 +67,7 @@ export function LanguageSwitcher({
         type="button"
         aria-pressed={locale === "fr"}
         onClick={() => setLocale("fr")}
-        className={`px-2 py-1 text-xs rounded-lg transition-all font-semibold cursor-pointer ${
+        className={`px-3 py-1.5 text-xs rounded-lg transition-all font-semibold cursor-pointer ${
           locale === "fr"
             ? "bg-[#7455A4] text-white shadow-xs"
             : "text-[#7455A4] hover:text-[#5E4387] hover:bg-white/60"
@@ -79,7 +79,7 @@ export function LanguageSwitcher({
         type="button"
         aria-pressed={locale === "en"}
         onClick={() => setLocale("en")}
-        className={`px-2 py-1 text-xs rounded-lg transition-all font-semibold cursor-pointer ${
+        className={`px-3 py-1.5 text-xs rounded-lg transition-all font-semibold cursor-pointer ${
           locale === "en"
             ? "bg-[#7455A4] text-white shadow-xs"
             : "text-[#7455A4] hover:text-[#5E4387] hover:bg-white/60"

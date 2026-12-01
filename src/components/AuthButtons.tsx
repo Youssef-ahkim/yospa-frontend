@@ -47,7 +47,7 @@ export function HeroAuthButton() {
     return (
       <Link
         href="/dashboard"
-        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium text-[#33283D] bg-white hover:bg-[#F0EAF7] border border-[#EAE4F2] transition-colors"
+        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-[15px] font-semibold text-[#241B2F] bg-white hover:bg-[#F0EAF7] border border-[#EAE4F2] transition-colors"
       >
         {t("landing.dashboard")}
         <ArrowRight className="w-4 h-4" />
@@ -58,7 +58,7 @@ export function HeroAuthButton() {
   return (
     <Link
       href="/login"
-      className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-medium text-[#33283D] bg-white hover:bg-[#F0EAF7] border border-[#EAE4F2] transition-colors"
+      className="inline-flex items-center justify-center px-6 py-3 rounded-lg text-[15px] font-semibold text-[#241B2F] bg-white hover:bg-[#F0EAF7] border border-[#EAE4F2] transition-colors"
     >
       {t("landing.signIn")}
     </Link>

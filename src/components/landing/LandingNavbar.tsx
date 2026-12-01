@@ -16,11 +16,12 @@ export function LandingNavbar() {
     { href: "#features", label: t("landing.navFeatures") },
     { href: "#workflow", label: t("landing.navWorkflow") },
     { href: "#pricing", label: t("landing.navPricing") },
+    { href: "#faq", label: t("landing.navFaq") },
   ];
 
   return (
     <header className="sticky top-0 z-50 bg-[#FAF8FC]/95 backdrop-blur-sm border-b border-[#EAE4F2]">
-      <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-6">
         {/* Brand Logo */}
         <Link href="/" className="inline-flex items-center shrink-0">
           <Image
@@ -39,7 +40,7 @@ export function LandingNavbar() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-[#6E627C] hover:text-[#33283D] transition-colors"
+              className="text-[15px] font-medium text-[#4B4257] hover:text-[#241B2F] transition-colors"
             >
               {link.label}
             </a>
@@ -60,7 +61,7 @@ export function LandingNavbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? t("landing.navMenuClose") : t("landing.navMenuOpen")}
             aria-expanded={mobileOpen}
-            className="p-2 rounded-lg text-[#33283D] hover:bg-[#F0EAF7] border border-[#EAE4F2] transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-[#241B2F] hover:bg-[#F0EAF7] border border-[#EAE4F2] transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -76,7 +77,7 @@ export function LandingNavbar() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2 rounded-lg text-sm font-medium text-[#33283D] hover:bg-[#F0EAF7] transition-colors"
+                className="px-3 py-2.5 rounded-lg text-[15px] font-medium text-[#241B2F] hover:bg-[#F0EAF7] transition-colors"
               >
                 {link.label}
               </a>
