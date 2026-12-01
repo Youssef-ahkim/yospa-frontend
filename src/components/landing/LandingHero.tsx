@@ -41,22 +41,20 @@ export function LandingHero() {
 
         {/* Side-by-Side Product Preview + Framed Architectural Spa Photo */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 flex flex-col">
             <HeroProductPreview />
           </div>
 
-          <figure className="lg:col-span-5 flex flex-col rounded-xl bg-white border border-[#EAE4F2] overflow-hidden">
-            <div className="relative aspect-[4/3] lg:aspect-auto lg:flex-1 min-h-[260px] w-full bg-[#F0EAF7]">
-              <Image
-                src="/images/landing/hero-sanctuary.png"
-                alt={t("landing.heroPhotoAlt")}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="px-4 py-3 border-t border-[#EAE4F2] bg-white text-xs text-[#7A6F86]">
+          <figure className="lg:col-span-5 relative rounded-xl bg-white border border-[#EAE4F2] overflow-hidden h-full min-h-[320px]">
+            <Image
+              src="/images/landing/hero-sanctuary.png"
+              alt={t("landing.heroPhotoAlt")}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 42vw"
+              className="object-cover"
+            />
+            <figcaption className="absolute inset-x-3 bottom-3 rounded-lg bg-white/95 backdrop-blur-sm border border-[#EAE4F2] px-3.5 py-2.5 text-xs text-[#33283D]">
               {t("landing.heroPhotoCaption")}
             </figcaption>
           </figure>

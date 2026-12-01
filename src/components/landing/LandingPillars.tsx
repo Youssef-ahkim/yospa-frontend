@@ -11,31 +11,36 @@ export function LandingPillars() {
       index: "01",
       title: t("landing.pillar1Title"),
       desc: t("landing.pillar1Desc"),
-      image: null,
     },
     {
       index: "02",
       title: t("landing.pillar2Title"),
       desc: t("landing.pillar2Desc"),
-      image: {
-        src: "/images/landing/pillar-salon.png",
-        alt: t("landing.pillarSalonPhotoAlt"),
-      },
     },
     {
       index: "03",
       title: t("landing.pillar3Title"),
       desc: t("landing.pillar3Desc"),
-      image: {
-        src: "/images/landing/pillar-treatments.png",
-        alt: t("landing.pillarTreatmentsPhotoAlt"),
-      },
     },
     {
       index: "04",
       title: t("landing.pillar4Title"),
       desc: t("landing.pillar4Desc"),
-      image: null,
+    },
+  ];
+
+  const showcaseImages = [
+    {
+      index: "02",
+      src: "/images/landing/pillar-salon.png",
+      alt: t("landing.pillarSalonPhotoAlt"),
+      caption: t("landing.pillar2Title"),
+    },
+    {
+      index: "03",
+      src: "/images/landing/pillar-treatments.png",
+      alt: t("landing.pillarTreatmentsPhotoAlt"),
+      caption: t("landing.pillar3Title"),
     },
   ];
 
@@ -51,38 +56,49 @@ export function LandingPillars() {
           </h2>
         </div>
 
+        {/* Uniform 2x2 Architectural Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 border border-[#EAE4F2] bg-white rounded-xl overflow-hidden">
           {pillars.map((pillar, idx) => (
             <div
               key={pillar.index}
-              className={`p-7 sm:p-9 flex flex-col justify-between gap-6 border-[#EAE4F2] ${
+              className={`p-7 sm:p-9 space-y-3 border-[#EAE4F2] ${
                 idx > 0 ? "border-t" : ""
               } ${idx < 2 ? "md:border-t-0" : "md:border-t"} ${
                 idx % 2 === 0 ? "md:border-r" : ""
               }`}
             >
-              <div className="space-y-3">
-                <span className="text-xs font-mono font-medium text-[#9275BC] tabular-nums">
-                  {pillar.index}
-                </span>
-                <h3 className="text-lg font-semibold tracking-tight text-[#33283D]">
-                  {pillar.title}
-                </h3>
-                <p className="text-sm text-[#6E627C] leading-relaxed">{pillar.desc}</p>
-              </div>
-
-              {pillar.image && (
-                <div className="relative aspect-[16/9] w-full rounded-lg overflow-hidden border border-[#EAE4F2] bg-[#F0EAF7]">
-                  <Image
-                    src={pillar.image.src}
-                    alt={pillar.image.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 45vw"
-                    className="object-cover"
-                  />
-                </div>
-              )}
+              <span className="text-xs font-mono font-medium text-[#9275BC] tabular-nums">
+                {pillar.index}
+              </span>
+              <h3 className="text-lg font-semibold tracking-tight text-[#33283D]">
+                {pillar.title}
+              </h3>
+              <p className="text-sm text-[#6E627C] leading-relaxed">{pillar.desc}</p>
             </div>
+          ))}
+        </div>
+
+        {/* Dedicated 2-Column Editorial Photography Strip */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {showcaseImages.map((item) => (
+            <figure
+              key={item.index}
+              className="rounded-xl bg-white border border-[#EAE4F2] overflow-hidden"
+            >
+              <div className="relative aspect-[16/9] w-full bg-[#F0EAF7]">
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="px-4 py-3 border-t border-[#EAE4F2] flex items-center justify-between text-xs">
+                <span className="font-medium text-[#33283D]">{item.caption}</span>
+                <span className="font-mono text-[#9275BC] tabular-nums">{item.index}</span>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </div>
