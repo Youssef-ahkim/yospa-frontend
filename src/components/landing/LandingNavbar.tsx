@@ -20,27 +20,27 @@ export function LandingNavbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[#FAF8FC]/95 backdrop-blur-sm border-b border-[#EAE4F2]">
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-6">
-        {/* Brand Logo */}
-        <Link href="/" className="inline-flex items-center shrink-0">
+    <header className="sticky top-0 z-50 bg-[#FAF8FC]/85 backdrop-blur-xl border-b border-[#EAE4F2]/80">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        {/* Brand */}
+        <Link href="/" className="flex items-center shrink-0">
           <Image
             src="/logo.png"
             alt="YoSpa"
-            height={56}
-            width={Math.round((56 * 1672) / 941)}
-            className="h-12 sm:h-14 w-auto object-contain"
+            height={64}
+            width={Math.round((64 * 1672) / 941)}
+            className="h-14 sm:h-16 w-auto object-contain"
             priority
           />
         </Link>
 
-        {/* Center Anchor Links */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
+        {/* Desktop Anchor Links */}
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-[15px] font-medium text-[#4B4257] hover:text-[#241B2F] transition-colors"
+              className="text-sm font-medium text-[#5A4D66] hover:text-[#7455A4] transition-colors"
             >
               {link.label}
             </a>
@@ -50,6 +50,12 @@ export function LandingNavbar() {
         {/* Desktop Right Controls */}
         <div className="hidden md:flex items-center gap-3">
           <LanguageSwitcher />
+          <a
+            href="#contact"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E5DAF3] border border-[#C9B8E2]/60 transition-colors"
+          >
+            {t("landing.requestDemo")}
+          </a>
           <NavAuthButton />
         </div>
 
@@ -61,33 +67,39 @@ export function LandingNavbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? t("landing.navMenuClose") : t("landing.navMenuOpen")}
             aria-expanded={mobileOpen}
-            className="p-2 rounded-lg text-[#241B2F] hover:bg-[#F0EAF7] border border-[#EAE4F2] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-[#33283D] hover:bg-[#F0EAF7] border border-[#EAE4F2] transition-colors cursor-pointer"
           >
-            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#EAE4F2] bg-[#FAF8FC] px-4 pt-3 pb-5 space-y-4">
+        <div className="md:hidden border-t border-[#EAE4F2] bg-white/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-4 shadow-lg">
           <nav aria-label="Mobile" className="flex flex-col space-y-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2.5 rounded-lg text-[15px] font-medium text-[#241B2F] hover:bg-[#F0EAF7] transition-colors"
+                className="px-3 py-2.5 rounded-xl text-sm font-medium text-[#33283D] hover:bg-[#F0EAF7] hover:text-[#7455A4] transition-colors"
               >
                 {link.label}
               </a>
             ))}
           </nav>
-          <div
-            onClick={() => setMobileOpen(false)}
-            className="pt-3 border-t border-[#EAE4F2] [&>a]:w-full"
-          >
-            <NavAuthButton />
+          <div className="pt-3 border-t border-[#EAE4F2] flex flex-col gap-2.5">
+            <a
+              href="#contact"
+              onClick={() => setMobileOpen(false)}
+              className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E5DAF3] border border-[#C9B8E2]/60 transition-colors"
+            >
+              {t("landing.requestDemo")}
+            </a>
+            <div onClick={() => setMobileOpen(false)} className="w-full [&>a]:w-full">
+              <NavAuthButton />
+            </div>
           </div>
         </div>
       )}

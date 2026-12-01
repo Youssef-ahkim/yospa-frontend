@@ -3,31 +3,33 @@
 import { useState } from "react";
 import { LandingNavbar } from "@/components/landing/LandingNavbar";
 import { LandingHero } from "@/components/landing/LandingHero";
-import { LandingPillars } from "@/components/landing/LandingPillars";
+import { LandingMetrics } from "@/components/landing/LandingMetrics";
+import { LandingFeatures } from "@/components/landing/LandingFeatures";
 import { LandingWorkflow } from "@/components/landing/LandingWorkflow";
-import { LandingPricing, PlanId } from "@/components/landing/LandingPricing";
-import { LandingFaq } from "@/components/landing/LandingFaq";
-import { LandingContactAndFooter } from "@/components/landing/LandingContactAndFooter";
+import { LandingPricing } from "@/components/landing/LandingPricing";
+import { LandingFaqAndContact } from "@/components/landing/LandingFaqAndContact";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export default function LandingPage() {
-  const [selectedPlan, setSelectedPlan] = useState<PlanId>("pro");
+  const [selectedPlan, setSelectedPlan] = useState("");
 
   return (
-    <div className="min-h-screen bg-[#FAF8FC] text-[#241B2F] flex flex-col">
+    <div className="min-h-screen bg-[#FAF8FC] text-[#33283D] flex flex-col">
       <LandingNavbar />
 
       <main className="flex-1">
         <LandingHero />
-        <LandingPillars />
+        <LandingMetrics />
+        <LandingFeatures />
         <LandingWorkflow />
         <LandingPricing onSelectPlan={setSelectedPlan} />
-        <LandingFaq />
+        <LandingFaqAndContact
+          selectedPlan={selectedPlan}
+          onSelectPlan={setSelectedPlan}
+        />
       </main>
 
-      <LandingContactAndFooter
-        selectedPlan={selectedPlan}
-        onSelectPlan={setSelectedPlan}
-      />
+      <LandingFooter />
     </div>
   );
 }

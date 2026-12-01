@@ -1,35 +1,22 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { useLocale } from "@/i18n";
 
-export type PlanId = "essentiel" | "pro" | "multispa";
-
 interface LandingPricingProps {
-  onSelectPlan: (plan: PlanId) => void;
+  onSelectPlan: (planName: string) => void;
 }
 
 export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
   const { t } = useLocale();
 
-  const tiers: {
-    id: PlanId;
-    name: string;
-    price: string;
-    billingLine: string;
-    isCustom: boolean;
-    highlighted: boolean;
-    desc: string;
-    cta: string;
-    features: string[];
-  }[] = [
+  const tiers = [
     {
       id: "essentiel",
       name: t("landing.pricingTier1Name"),
       price: t("landing.pricingTier1Price"),
-      billingLine: t("landing.pricingBillingNote"),
       isCustom: false,
-      highlighted: false,
+      popular: false,
       desc: t("landing.pricingTier1Desc"),
       cta: t("landing.pricingTier1Cta"),
       features: [
@@ -44,9 +31,8 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
       id: "pro",
       name: t("landing.pricingTier2Name"),
       price: t("landing.pricingTier2Price"),
-      billingLine: t("landing.pricingBillingNote"),
       isCustom: false,
-      highlighted: true,
+      popular: true,
       desc: t("landing.pricingTier2Desc"),
       cta: t("landing.pricingTier2Cta"),
       features: [
@@ -55,15 +41,15 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
         t("landing.pricingTier2F3"),
         t("landing.pricingTier2F4"),
         t("landing.pricingTier2F5"),
+        t("landing.pricingTier2F6"),
       ],
     },
     {
-      id: "multispa",
+      id: "groupe",
       name: t("landing.pricingTier3Name"),
       price: t("landing.pricingTier3Price"),
-      billingLine: t("landing.pricingTier3Billing"),
       isCustom: true,
-      highlighted: false,
+      popular: false,
       desc: t("landing.pricingTier3Desc"),
       cta: t("landing.pricingTier3Cta"),
       features: [
@@ -71,75 +57,80 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
         t("landing.pricingTier3F2"),
         t("landing.pricingTier3F3"),
         t("landing.pricingTier3F4"),
+        t("landing.pricingTier3F5"),
       ],
     },
   ];
 
-  const handleChoosePlan = (planId: PlanId) => {
-    onSelectPlan(planId);
-    const demoEl = document.getElementById("demo");
-    if (demoEl) {
-      demoEl.scrollIntoView({ behavior: "smooth" });
+  const handlePlanClick = (planName: string) => {
+    onSelectPlan(planName);
+    const el = document.getElementById("contact");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   return (
-    <section id="pricing" className="py-16 lg:py-24 border-t border-[#EAE4F2] bg-[#FAF8FC]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="max-w-2xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7455A4]">
+    <section id="pricing" className="py-20 lg:py-28 bg-[#FAF8FC]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div className="text-center max-w-2xl mx-auto space-y-3">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F0EAF7] text-[#7455A4] text-xs font-bold uppercase tracking-wider">
             {t("landing.pricingEyebrow")}
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#241B2F]">
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#33283D] tracking-tight">
             {t("landing.pricingTitle")}
           </h2>
-          <p className="text-[15px] text-[#4B4257]">{t("landing.pricingBillingNote")}</p>
+          <p className="text-base text-[#5A4D66] leading-relaxed">
+            {t("landing.pricingSubtitle")}
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {tiers.map((tier) => (
             <div
               key={tier.id}
-              className={`rounded-xl bg-white p-7 sm:p-8 flex flex-col justify-between ${
-                tier.highlighted
-                  ? "border-2 border-[#7455A4] bg-white"
-                  : "border border-[#EAE4F2]"
+              className={`relative rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all ${
+                tier.popular
+                  ? "bg-white border-2 border-[#7455A4] shadow-2xl shadow-[#7455A4]/15 lg:-translate-y-2"
+                  : "bg-white border border-[#EAE4F2] card-shadow"
               }`}
             >
+              {tier.popular && (
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#7455A4] to-[#5E4387] text-white text-xs font-bold shadow-md">
+                  <Sparkles className="w-3.5 h-3.5 text-[#F5D796]" />
+                  <span>{t("landing.pricingPopularBadge")}</span>
+                </div>
+              )}
+
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-lg font-semibold text-[#241B2F]">{tier.name}</h3>
-                    {tier.highlighted && (
-                      <span className="px-2.5 py-1 rounded-md bg-[#F0EAF7] border border-[#C9B8E2] text-xs font-semibold text-[#5E4387]">
-                        {t("landing.pricingRecommended")}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[15px] text-[#4B4257] leading-relaxed">{tier.desc}</p>
+                  <h3 className="text-xl font-bold text-[#33283D]">{tier.name}</h3>
+                  <p className="text-sm text-[#7A6F86] leading-relaxed">{tier.desc}</p>
                 </div>
 
-                <div className="pb-5 border-b border-[#EAE4F2] space-y-1 tabular-nums">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#241B2F]">
-                      {tier.price}
+                <div className="flex items-baseline gap-1.5 pb-5 border-b border-[#F0EAF7]">
+                  <span className="text-4xl font-extrabold tracking-tight text-[#33283D]">
+                    {tier.price}
+                  </span>
+                  {!tier.isCustom && (
+                    <span className="text-sm font-semibold text-[#7A6F86]">
+                      {t("landing.pricingPerMonth")}
                     </span>
-                    {!tier.isCustom && (
-                      <span className="text-sm font-medium text-[#524861]">
-                        {t("landing.pricingPerMonth")}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs font-medium text-[#524861]">{tier.billingLine}</p>
+                  )}
                 </div>
 
                 <ul className="space-y-3">
                   {tier.features.map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-2.5 text-[15px] text-[#241B2F] leading-snug"
-                    >
-                      <Check className="w-4 h-4 text-[#7455A4] mt-1 shrink-0" />
+                    <li key={feat} className="flex items-start gap-2.5 text-sm text-[#33283D]">
+                      <span
+                        className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
+                          tier.popular
+                            ? "bg-[#7455A4] text-white"
+                            : "bg-[#F0EAF7] text-[#7455A4]"
+                        }`}
+                      >
+                        <Check className="w-3 h-3" />
+                      </span>
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -149,14 +140,15 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
               <div className="pt-8">
                 <button
                   type="button"
-                  onClick={() => handleChoosePlan(tier.id)}
-                  className={`w-full inline-flex items-center justify-center px-5 py-3 rounded-lg text-[15px] font-semibold transition-colors cursor-pointer ${
-                    tier.highlighted
-                      ? "bg-[#7455A4] hover:bg-[#5E4387] text-white"
-                      : "bg-[#FAF8FC] hover:bg-[#F0EAF7] text-[#241B2F] border border-[#EAE4F2]"
+                  onClick={() => handlePlanClick(tier.name)}
+                  className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                    tier.popular
+                      ? "bg-[#7455A4] hover:bg-[#5E4387] text-white shadow-lg shadow-[#7455A4]/25"
+                      : "bg-[#F0EAF7] hover:bg-[#E5DAF3] text-[#7455A4]"
                   }`}
                 >
-                  {tier.cta}
+                  <span>{tier.cta}</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>

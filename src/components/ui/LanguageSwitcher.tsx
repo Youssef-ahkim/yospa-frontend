@@ -7,50 +7,13 @@ import { Globe } from "lucide-react";
 interface LanguageSwitcherProps {
   className?: string;
   showIcon?: boolean;
-  variant?: "default" | "editorial";
 }
 
 export function LanguageSwitcher({
   className = "",
   showIcon = true,
-  variant = "default",
 }: LanguageSwitcherProps) {
   const { locale, setLocale } = useLocale();
-
-  if (variant === "editorial") {
-    return (
-      <div
-        role="group"
-        aria-label="Language selection"
-        className={`inline-flex items-center p-0.5 rounded-lg bg-[#F4F0EA] border border-[#E5E0D8] select-none ${className}`}
-      >
-        <button
-          type="button"
-          aria-pressed={locale === "fr"}
-          onClick={() => setLocale("fr")}
-          className={`px-2.5 py-1 text-xs rounded-md transition-colors font-medium cursor-pointer ${
-            locale === "fr"
-              ? "bg-[#1B3B2B] text-white"
-              : "text-[#57534E] hover:text-[#141413]"
-          }`}
-        >
-          FR
-        </button>
-        <button
-          type="button"
-          aria-pressed={locale === "en"}
-          onClick={() => setLocale("en")}
-          className={`px-2.5 py-1 text-xs rounded-md transition-colors font-medium cursor-pointer ${
-            locale === "en"
-              ? "bg-[#1B3B2B] text-white"
-              : "text-[#57534E] hover:text-[#141413]"
-          }`}
-        >
-          EN
-        </button>
-      </div>
-    );
-  }
 
   return (
     <div
@@ -67,7 +30,7 @@ export function LanguageSwitcher({
         type="button"
         aria-pressed={locale === "fr"}
         onClick={() => setLocale("fr")}
-        className={`px-3 py-1.5 text-xs rounded-lg transition-all font-semibold cursor-pointer ${
+        className={`px-2 py-1 text-xs rounded-lg transition-all font-semibold cursor-pointer ${
           locale === "fr"
             ? "bg-[#7455A4] text-white shadow-xs"
             : "text-[#7455A4] hover:text-[#5E4387] hover:bg-white/60"
@@ -79,7 +42,7 @@ export function LanguageSwitcher({
         type="button"
         aria-pressed={locale === "en"}
         onClick={() => setLocale("en")}
-        className={`px-3 py-1.5 text-xs rounded-lg transition-all font-semibold cursor-pointer ${
+        className={`px-2 py-1 text-xs rounded-lg transition-all font-semibold cursor-pointer ${
           locale === "en"
             ? "bg-[#7455A4] text-white shadow-xs"
             : "text-[#7455A4] hover:text-[#5E4387] hover:bg-white/60"
