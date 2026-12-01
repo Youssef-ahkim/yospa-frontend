@@ -9,7 +9,7 @@ import { LandingContactAndFooter } from "@/components/landing/LandingContactAndF
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#141413] flex flex-col">
+    <div className="min-h-screen bg-[#FAF8FC] text-[#33283D] flex flex-col">
       <LandingNavbar />
 
       <main className="flex-1">

@@ -57,13 +57,13 @@ export function LandingPricing() {
   ];
 
   return (
-    <section id="pricing" className="py-20 lg:py-28 border-t border-[#E5E0D8] bg-[#FAF8F5]">
+    <section id="pricing" className="py-20 lg:py-28 border-t border-[#EAE4F2] bg-[#FAF8FC]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="max-w-2xl space-y-3">
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#57534E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7455A4]">
             {t("landing.pricingEyebrow")}
           </p>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413]">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#33283D]">
             {t("landing.pricingTitle")}
           </h2>
         </div>
@@ -74,22 +74,22 @@ export function LandingPricing() {
               key={tier.id}
               className={`rounded-xl bg-white p-7 flex flex-col justify-between ${
                 tier.highlighted
-                  ? "border-[1.5px] border-[#1B3B2B]"
-                  : "border border-[#E5E0D8]"
+                  ? "border-[1.5px] border-[#7455A4]"
+                  : "border border-[#EAE4F2]"
               }`}
             >
               <div className="space-y-6">
                 <div className="space-y-1.5">
-                  <h3 className="text-base font-semibold text-[#141413]">{tier.name}</h3>
-                  <p className="text-sm text-[#57534E]">{tier.desc}</p>
+                  <h3 className="text-base font-semibold text-[#33283D]">{tier.name}</h3>
+                  <p className="text-sm text-[#7A6F86]">{tier.desc}</p>
                 </div>
 
-                <div className="pb-5 border-b border-[#E5E0D8] flex items-baseline gap-1.5 tabular-nums">
-                  <span className="text-3xl font-semibold tracking-tight text-[#141413]">
+                <div className="pb-5 border-b border-[#EAE4F2] flex items-baseline gap-1.5 tabular-nums">
+                  <span className="text-3xl font-semibold tracking-tight text-[#33283D]">
                     {tier.price}
                   </span>
                   {!tier.isCustom && (
-                    <span className="text-xs text-[#57534E]">
+                    <span className="text-xs text-[#7A6F86]">
                       {t("landing.pricingPerMonth")}
                     </span>
                   )}
@@ -97,8 +97,8 @@ export function LandingPricing() {
 
                 <ul className="space-y-2.5">
                   {tier.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-sm text-[#141413]">
-                      <Check className="w-4 h-4 text-[#1B3B2B] mt-0.5 shrink-0" />
+                    <li key={feat} className="flex items-start gap-2.5 text-sm text-[#33283D]">
+                      <Check className="w-4 h-4 text-[#7455A4] mt-0.5 shrink-0" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -110,8 +110,8 @@ export function LandingPricing() {
                   href="#contact"
                   className={`w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     tier.highlighted
-                      ? "bg-[#1B3B2B] hover:bg-[#142D20] text-white"
-                      : "bg-[#FAF8F5] hover:bg-[#F4F0EA] text-[#141413] border border-[#E5E0D8]"
+                      ? "bg-[#7455A4] hover:bg-[#5E4387] text-white"
+                      : "bg-[#FAF8FC] hover:bg-[#F0EAF7] text-[#33283D] border border-[#EAE4F2]"
                   }`}
                 >
                   {tier.cta}
