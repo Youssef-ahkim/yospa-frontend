@@ -45,16 +45,20 @@ export function LandingHero() {
             <HeroProductPreview />
           </div>
 
-          <figure className="lg:col-span-5 relative rounded-xl bg-white border border-[#EAE4F2] overflow-hidden h-full min-h-[320px]">
+          <figure className="lg:col-span-5 relative rounded-xl bg-[#1E1824] border border-[#EAE4F2] overflow-hidden h-full min-h-[360px]">
             <Image
-              src="/images/landing/hero-sanctuary.png"
+              src="/images/landing/hero-spa.png"
               alt={t("landing.heroPhotoAlt")}
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 42vw"
               className="object-cover"
             />
-            <figcaption className="absolute inset-x-3 bottom-3 rounded-lg bg-white/95 backdrop-blur-sm border border-[#EAE4F2] px-3.5 py-2.5 text-xs text-[#33283D]">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"
+            />
+            <figcaption className="absolute inset-x-4 bottom-4 text-xs sm:text-sm font-medium text-white leading-snug">
               {t("landing.heroPhotoCaption")}
             </figcaption>
           </figure>

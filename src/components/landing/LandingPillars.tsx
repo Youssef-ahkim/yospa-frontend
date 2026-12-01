@@ -32,13 +32,13 @@ export function LandingPillars() {
   const showcaseImages = [
     {
       index: "02",
-      src: "/images/landing/pillar-salon.png",
+      src: "/images/landing/suite-salon.png",
       alt: t("landing.pillarSalonPhotoAlt"),
       caption: t("landing.pillar2Title"),
     },
     {
       index: "03",
-      src: "/images/landing/pillar-treatments.png",
+      src: "/images/landing/ritual-hammam.png",
       alt: t("landing.pillarTreatmentsPhotoAlt"),
       caption: t("landing.pillar3Title"),
     },
@@ -85,7 +85,7 @@ export function LandingPillars() {
               key={item.index}
               className="rounded-xl bg-white border border-[#EAE4F2] overflow-hidden"
             >
-              <div className="relative aspect-[16/9] w-full bg-[#F0EAF7]">
+              <div className="relative aspect-[16/10] w-full bg-[#1E1824]">
                 <Image
                   src={item.src}
                   alt={item.alt}
