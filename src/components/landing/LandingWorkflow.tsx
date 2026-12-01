@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { BarChart3, CalendarCheck2, SlidersHorizontal } from "lucide-react";
 import { useLocale } from "@/i18n";
 
@@ -69,6 +70,24 @@ export function LandingWorkflow() {
             </div>
           ))}
         </div>
+
+        {/* Wide Landscape Editorial Banner */}
+        <figure className="relative rounded-xl bg-[#1E1824] border border-[#EAE4F2] overflow-hidden aspect-[16/9] sm:aspect-[21/9]">
+          <Image
+            src="/images/landing/hero-spa.png"
+            alt={t("landing.heroPhotoAlt")}
+            fill
+            sizes="(max-width: 1280px) 100vw, 1216px"
+            className="object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"
+          />
+          <figcaption className="absolute inset-x-5 bottom-4 sm:inset-x-6 sm:bottom-5 text-sm sm:text-base font-medium text-white">
+            {t("landing.heroPhotoCaption")}
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
