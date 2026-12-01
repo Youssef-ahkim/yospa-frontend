@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, User } from "@/context/AuthContext";
 import { apiFetch, ApiError, getSafeRedirectPath } from "@/lib/api";
 import { Spinner } from "@/components/ui/Spinner";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useLocale } from "@/i18n";
-import { Sparkles, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, AlertCircle } from "lucide-react";
 
 interface LoginResponse {
   message?: string;
@@ -21,9 +22,14 @@ export default function LoginPage() {
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-200">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
+            <Image
+              src="/logo.png"
+              alt="YoSpa"
+              height={48}
+              width={Math.round((48 * 1672) / 941)}
+              className="h-12 w-auto object-contain"
+              priority
+            />
             <Spinner className="w-5 h-5 text-indigo-500" />
           </div>
         </div>
@@ -140,9 +146,14 @@ function LoginFormContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-200">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
+          <Image
+            src="/logo.png"
+            alt="YoSpa"
+            height={48}
+            width={Math.round((48 * 1672) / 941)}
+            className="h-12 w-auto object-contain"
+            priority
+          />
           <Spinner className="w-5 h-5 text-indigo-500" />
         </div>
       </div>
@@ -166,11 +177,17 @@ function LoginFormContent() {
         </div>
 
         {/* Logo */}
-        <div className="relative flex items-center gap-3">
-          <div className="w-10 h-10 bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-white" />
+        <div className="relative flex items-center">
+          <div className="bg-white/95 backdrop-blur-sm px-3.5 py-2 rounded-2xl shadow-md">
+            <Image
+              src="/logo.png"
+              alt="YoSpa"
+              height={36}
+              width={Math.round((36 * 1672) / 941)}
+              className="h-9 w-auto object-contain"
+              priority
+            />
           </div>
-          <span className="text-white font-bold text-xl tracking-tight">Yospa</span>
         </div>
 
         {/* Center content */}
@@ -212,11 +229,15 @@ function LoginFormContent() {
       <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-indigo-50/30 px-6 py-12">
         <div className="w-full max-w-md space-y-8">
           {/* Mobile logo */}
-          <div className="flex lg:hidden items-center gap-2 justify-center">
-            <div className="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center shadow-md shadow-indigo-200">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-xl font-bold text-gray-900">Yospa</span>
+          <div className="flex lg:hidden items-center justify-center">
+            <Image
+              src="/logo.png"
+              alt="YoSpa"
+              height={40}
+              width={Math.round((40 * 1672) / 941)}
+              className="h-10 w-auto object-contain"
+              priority
+            />
           </div>
 
           {/* Heading */}

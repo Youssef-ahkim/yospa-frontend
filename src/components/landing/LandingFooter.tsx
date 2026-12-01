@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import Image from "next/image";
 import { FooterAuthLink } from "@/components/AuthButtons";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useLocale } from "@/i18n";
@@ -25,16 +25,14 @@ export function LandingFooter() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-gradient-to-br from-[#7455A4] to-[#5E4387] rounded-xl flex items-center justify-center shadow-sm">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <div className="flex items-baseline gap-1">
-                <span className="text-base font-extrabold tracking-tight text-[#33283D]">
-                  YoSpa
-                </span>
-                <span className="text-xs font-semibold text-[#C89B54]">.ma</span>
-              </div>
+            <Link href="/" className="inline-flex items-center">
+              <Image
+                src="/logo.png"
+                alt="YoSpa"
+                height={38}
+                width={Math.round((38 * 1672) / 941)}
+                className="h-9 w-auto object-contain"
+              />
             </Link>
             <p className="text-sm text-[#7A6F86] leading-relaxed max-w-sm">
               {t("landing.footerTagline")}

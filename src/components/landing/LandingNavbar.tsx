@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Sparkles, Menu, X } from "lucide-react";
+import Image from "next/image";
+import { Menu, X } from "lucide-react";
 import { NavAuthButton } from "@/components/AuthButtons";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useLocale } from "@/i18n";
@@ -22,16 +23,15 @@ export function LandingNavbar() {
     <header className="sticky top-0 z-50 bg-[#FAF8FC]/85 backdrop-blur-xl border-b border-[#EAE4F2]/80">
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 bg-gradient-to-br from-[#7455A4] to-[#5E4387] rounded-xl flex items-center justify-center shadow-md shadow-[#7455A4]/25">
-            <Sparkles className="w-4 h-4 text-white" />
-          </div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-lg font-extrabold tracking-tight text-[#33283D]">
-              YoSpa
-            </span>
-            <span className="text-xs font-semibold text-[#C89B54]">.ma</span>
-          </div>
+        <Link href="/" className="flex items-center shrink-0">
+          <Image
+            src="/logo.png"
+            alt="YoSpa"
+            height={40}
+            width={Math.round((40 * 1672) / 941)}
+            className="h-9 sm:h-10 w-auto object-contain"
+            priority
+          />
         </Link>
 
         {/* Desktop Anchor Links */}
