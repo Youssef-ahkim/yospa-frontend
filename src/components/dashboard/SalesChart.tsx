@@ -193,7 +193,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
   }, [processedBuckets.length, range]);
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#EAE4F2] shadow-xs space-y-6">
+    <div className="bg-white rounded-3xl p-4 sm:p-6 lg:p-7 border border-[#EAE4F2] shadow-xs space-y-5 sm:space-y-6 min-w-0 w-full">
       {/* Top Report Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -346,7 +346,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
           </div>
 
           {/* Right Column: Chart area with floating tooltip */}
-          <div className="lg:col-span-8 relative">
+          <div className="lg:col-span-8 relative min-w-0 w-full">
             {isEmpty ? (
               <div className="w-full h-48 sm:h-56 flex flex-col items-center justify-center text-center p-6 bg-[#FAF8FC] rounded-2xl border border-dashed border-[#EAE4F2]">
                 <div className="w-10 h-10 rounded-xl bg-white border border-[#EAE4F2] flex items-center justify-center text-[#7455A4] shadow-xs mb-2">

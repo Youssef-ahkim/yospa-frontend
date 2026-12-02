@@ -110,27 +110,27 @@ export function SlideOver({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative w-full ${width} bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200`}
+        className={`relative w-full ${width} bg-white h-dvh max-h-dvh shadow-2xl flex flex-col animate-in slide-in-from-right duration-200`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE4F2] flex-shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-[#EAE4F2] flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             {icon && (
-              <div className="w-8 h-8 rounded-xl bg-[#F0EAF7] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#F0EAF7] flex items-center justify-center shrink-0">
                 {icon}
               </div>
             )}
-            <div>
-              <h2 className="text-base font-bold text-[#33283D]">{title}</h2>
+            <div className="min-w-0">
+              <h2 className="text-base font-bold text-[#33283D] truncate">{title}</h2>
               {description && (
-                <p className="text-xs text-[#7A6F86]">{description}</p>
+                <p className="text-xs text-[#7A6F86] line-clamp-2">{description}</p>
               )}
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#7A6F86] hover:text-[#33283D] hover:bg-[#FAF8FC] cursor-pointer transition-colors"
+            className="p-2.5 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#7A6F86] hover:text-[#33283D] hover:bg-[#FAF8FC] cursor-pointer transition-colors shrink-0"
             aria-label={t("common.close")}
           >
             <X className="w-4 h-4" />
@@ -138,10 +138,10 @@ export function SlideOver({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">{children}</div>
 
         {/* Footer */}
-        <div className="flex-shrink-0 px-6 py-4 border-t border-[#EAE4F2] bg-[#FAF8FC]">
+        <div className="flex-shrink-0 px-4 sm:px-6 py-4 border-t border-[#EAE4F2] bg-[#FAF8FC]">
           {footer}
         </div>
       </div>

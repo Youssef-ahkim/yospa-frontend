@@ -280,12 +280,12 @@ function ReservationsContent() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {/* View Mode Switcher */}
           <div className="flex items-center bg-[#FAF8FC] p-1 rounded-xl border border-[#EAE4F2]">
             <button
               onClick={() => setActiveView("list")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeView === "list"
                   ? "bg-white text-[#33283D] shadow-xs"
                   : "text-[#7A6F86] hover:text-[#33283D]"
@@ -296,7 +296,7 @@ function ReservationsContent() {
             </button>
             <button
               onClick={() => setActiveView("calendar")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeView === "calendar"
                   ? "bg-white text-[#33283D] shadow-xs"
                   : "text-[#7A6F86] hover:text-[#33283D]"
@@ -309,7 +309,7 @@ function ReservationsContent() {
 
           <button
             onClick={() => openCreateModal()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#7455A4] hover:bg-[#5E4387] text-white text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] bg-[#7455A4] hover:bg-[#5E4387] text-white text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>{t("reservations.newReservation")}</span>

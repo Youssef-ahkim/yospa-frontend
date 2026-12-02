@@ -287,9 +287,9 @@ export default function DashboardClientLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8FC] flex text-[#33283D] w-full max-w-[100vw] overflow-x-hidden">
-      {/* ── Desktop Sidebar ── */}
-      <div className="hidden md:flex flex-col w-[260px] fixed inset-y-0 left-0 bg-white border-r border-[#EAE4F2] z-30 shadow-xs">
+    <div className="min-h-screen bg-[#FAF8FC] flex text-[#33283D] w-full max-w-full overflow-x-clip">
+      {/* ── Desktop & Tablet Sidebar ── */}
+      <div className="hidden md:flex flex-col md:w-[220px] lg:w-[260px] fixed inset-y-0 left-0 bg-white border-r border-[#EAE4F2] z-30 shadow-xs">
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="h-16 flex items-center px-6 border-b border-[#EAE4F2]">
@@ -379,7 +379,7 @@ export default function DashboardClientLayout({
       </div>
 
       {/* ── Main Content ── */}
-      <div className="flex-1 md:pl-[260px] flex flex-col min-h-screen min-w-0 w-full overflow-x-hidden">
+      <div className="flex-1 md:pl-[220px] lg:pl-[260px] flex flex-col min-h-screen min-w-0 w-full overflow-x-clip">
         <main className="flex-1 pb-24 md:pb-12 pt-14 md:pt-0 min-w-0 w-full">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 min-w-0 w-full">
             {children}

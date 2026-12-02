@@ -46,8 +46,8 @@ export function ClientReservationHistory({
   const { t, formatCurrency } = useLocale();
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h2 className="text-lg font-bold text-[#33283D]">{t("clients.history")}</h2>
           <p className="text-xs text-[#7A6F86] mt-0.5">
             {t("reservations.subtitle")}
@@ -55,7 +55,7 @@ export function ClientReservationHistory({
         </div>
         <Link
           href="/dashboard/reservations"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] rounded-xl transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] rounded-xl transition-colors cursor-pointer shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           {t("reservations.newReservation")}
@@ -69,9 +69,10 @@ export function ClientReservationHistory({
         </div>
       ) : (
         <>
-          {/* Desktop table */}
-          <div className="hidden sm:block bg-white border border-[#EAE4F2] rounded-2xl overflow-hidden shadow-xs">
-            <table className="min-w-full divide-y divide-[#EAE4F2]">
+          {/* Desktop & Tablet table */}
+          <div className="hidden md:block bg-white border border-[#EAE4F2] rounded-2xl overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-[#EAE4F2]">
               <thead className="bg-[#FAF8FC]">
                 <tr>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-[#7A6F86] uppercase tracking-wider">
@@ -176,10 +177,11 @@ export function ClientReservationHistory({
                 })}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Mobile cards */}
-          <div className="sm:hidden space-y-3">
+          <div className="md:hidden space-y-3">
             {reservations.map((res) => {
               const serviceName = res.service?.name || "General Service";
               const startTime = res.start_time;

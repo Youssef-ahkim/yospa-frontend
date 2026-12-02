@@ -28,7 +28,7 @@ export function StatCards({
     return (
       <div
         className={`grid grid-cols-2 ${
-          canSeeRevenue ? "lg:grid-cols-5" : "lg:grid-cols-4"
+          canSeeRevenue ? "md:grid-cols-3 lg:grid-cols-5" : "lg:grid-cols-4"
         } gap-3 sm:gap-4`}
       >
         {Array.from({ length: skeletonCount }).map((_, i) => (
@@ -52,7 +52,7 @@ export function StatCards({
   return (
     <div
       className={`grid grid-cols-2 ${
-        showRevenueCard ? "lg:grid-cols-5" : "lg:grid-cols-4"
+        showRevenueCard ? "md:grid-cols-3 lg:grid-cols-5" : "lg:grid-cols-4"
       } gap-3 sm:gap-4`}
     >
       {/* Card 1: Today's Bookings */}

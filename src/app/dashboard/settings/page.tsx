@@ -46,35 +46,35 @@ export default function SettingsPage() {
           <h2 className="text-sm font-semibold text-[#1A1626]">{t("settings.accountSection")}</h2>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
           {/* Avatar + name row */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 min-w-0">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#7455A4] to-[#9275BC] flex items-center justify-center shadow-md shadow-[#C9B8E2]/40 flex-shrink-0">
               <span className="text-white text-lg font-bold">{initials}</span>
             </div>
-            <div>
-              <p className="text-base font-semibold text-[#1A1626]">{user?.name}</p>
-              <p className="text-sm text-[#7A6F86]">{user?.email}</p>
+            <div className="min-w-0">
+              <p className="text-base font-semibold text-[#1A1626] truncate">{user?.name}</p>
+              <p className="text-sm text-[#7A6F86] truncate">{user?.email}</p>
             </div>
           </div>
 
           {/* Fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-[#7A6F86] uppercase tracking-wider mb-1.5">
                 {t("auth.name")}
               </label>
-              <div className="text-sm font-medium text-[#1A1626] bg-[#FAF8FC] px-3.5 py-2.5 rounded-xl border border-[#EAE4F2]">
+              <div className="text-sm font-medium text-[#1A1626] bg-[#FAF8FC] px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] truncate">
                 {user?.name || "N/A"}
               </div>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-semibold text-[#7A6F86] uppercase tracking-wider mb-1.5">
                 {t("common.email")}
               </label>
-              <div className="text-sm font-medium text-[#1A1626] bg-[#FAF8FC] px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] flex items-center gap-2">
+              <div className="text-sm font-medium text-[#1A1626] bg-[#FAF8FC] px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] flex items-center gap-2 min-w-0">
                 <Mail className="w-4 h-4 text-[#7A6F86] flex-shrink-0" />
-                {user?.email || "N/A"}
+                <span className="truncate">{user?.email || "N/A"}</span>
               </div>
             </div>
           </div>

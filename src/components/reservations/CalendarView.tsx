@@ -321,13 +321,13 @@ export function CalendarView({
         </div>
 
         {/* View Mode & Toggles */}
-        <div className="flex flex-wrap items-center gap-2.5 self-end md:self-auto">
+        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2.5 w-full md:w-auto">
           {/* Therapist Filter Select */}
           <div className="inline-flex items-center">
             <select
               value={therapistFilter}
               onChange={(e) => setTherapistFilter(e.target.value)}
-              className="px-2.5 py-1 text-xs font-semibold rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-[#33283D] hover:bg-white focus:outline-none focus:ring-1 focus:ring-[#7455A4] cursor-pointer max-w-[130px] sm:max-w-[170px] truncate"
+              className="px-2.5 py-2 min-h-[38px] text-xs font-semibold rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-[#33283D] hover:bg-white focus:outline-none focus:ring-1 focus:ring-[#7455A4] cursor-pointer max-w-[160px] sm:max-w-[190px] truncate"
               title="Filter appointments by assigned therapist"
               aria-label="Filter appointments by assigned therapist"
             >

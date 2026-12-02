@@ -94,9 +94,9 @@ export function EventDetailPanel({
       {/* Click outside to close */}
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative z-10 bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#EAE4F2] space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative z-10 bg-white rounded-2xl max-w-lg w-[calc(100vw-1.5rem)] max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-[#EAE4F2] space-y-5 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#EAE4F2] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE4F2] pb-4">
           <div className="flex items-center gap-2.5">
             <StatusBadge status={reservation.status} />
             <span className="text-xs text-[#7A6F86] font-mono">#{reservation.id}</span>

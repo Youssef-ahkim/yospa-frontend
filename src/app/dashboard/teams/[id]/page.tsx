@@ -300,7 +300,93 @@ export default function TeamDetailPage({
         </div>
       ) : (
         <div className="bg-white border border-[#EAE4F2] rounded-2xl overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+          {/* Mobile Member Roster Cards (< md) */}
+          <div className="md:hidden divide-y divide-[#EAE4F2]">
+            {therapists.map((therapist) => {
+              const isActive = therapist.is_active ?? true;
+
+              return (
+                <div key={therapist.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shadow-xs flex-shrink-0"
+                        style={{ backgroundColor: therapist.color || "#7455A4" }}
+                      >
+                        {therapist.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-[#33283D] truncate">
+                          {therapist.name}
+                        </p>
+                        {therapist.notes && (
+                          <p className="text-xs text-[#7A6F86] line-clamp-1">
+                            {therapist.notes}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {isActive ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                        <CheckCircle2 className="w-3 h-3" />
+                        <span>{t("common.active")}</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                        <XCircle className="w-3 h-3" />
+                        <span>{t("common.inactive")}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#7A6F86]">
+                    {therapist.role_tag && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium bg-[#F0EAF7] text-[#7455A4] border border-[#C9B8E2]/50">
+                        <Tag className="w-3 h-3" />
+                        <span>{therapist.role_tag}</span>
+                      </span>
+                    )}
+                    {therapist.phone && (
+                      <span className="inline-flex items-center gap-1 text-[#33283D]">
+                        <Phone className="w-3 h-3 text-[#7A6F86]" />
+                        <span>{therapist.phone}</span>
+                      </span>
+                    )}
+                    {therapist.email && (
+                      <span className="inline-flex items-center gap-1 truncate max-w-full">
+                        <Mail className="w-3 h-3 text-[#7A6F86] shrink-0" />
+                        <span className="truncate">{therapist.email}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {canManageTherapists && (
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#FAF8FC]">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditTherapist(therapist)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#7455A4] bg-[#F0EAF7] hover:bg-[#E4D8F0] rounded-xl transition-colors cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>{t("common.edit")}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRemoveTarget(therapist)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-xl border border-amber-200 transition-colors cursor-pointer"
+                      >
+                        <UserMinus className="w-3.5 h-3.5" />
+                        <span>{t("teams.removeFromTeam")}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop & Tablet Table (md+) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#FAF8FC] border-b border-[#EAE4F2] text-[11px] font-bold text-[#7A6F86] uppercase tracking-wider">
                 <tr>

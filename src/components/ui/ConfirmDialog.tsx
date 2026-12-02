@@ -112,7 +112,7 @@ export function ConfirmDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#EAE4F2] space-y-4 animate-in fade-in zoom-in-95 duration-150"
+        className="relative bg-white rounded-2xl max-w-md w-[calc(100vw-1.5rem)] max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-[#EAE4F2] space-y-4 animate-in fade-in zoom-in-95 duration-150"
       >
         <div className="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center">
           <AlertTriangle className="w-6 h-6" />
@@ -135,7 +135,7 @@ export function ConfirmDialog({
             type="button"
             disabled={isConfirming}
             onClick={onClose}
-            className="flex-1 py-2 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer"
+            className="flex-1 min-h-[42px] py-2.5 px-4 border border-[#EAE4F2] rounded-xl text-sm font-medium text-[#33283D] bg-white hover:bg-[#FAF8FC] transition-colors cursor-pointer"
           >
             {finalCancelLabel}
           </button>
@@ -143,7 +143,7 @@ export function ConfirmDialog({
             type="button"
             disabled={isConfirming || confirmDisabled}
             onClick={onConfirm}
-            className={`flex-1 py-2 px-4 font-medium text-sm rounded-lg shadow-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer ${confirmClassName}`}
+            className={`flex-1 min-h-[42px] py-2.5 px-4 font-medium text-sm rounded-xl shadow-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer ${confirmClassName}`}
           >
             {isConfirming && <Spinner className="w-4 h-4" />}
             {isConfirming ? (confirmLoadingLabel || finalConfirmLabel) : finalConfirmLabel}
