@@ -44,7 +44,9 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined,
+    google:
+      process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+      "ppYJxVUlslJlNpBdhu1FFi7s5LRU3P54tbACX-OKlmw",
   },
   icons: {
     icon: "/favi.jpg",
