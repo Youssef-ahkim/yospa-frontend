@@ -212,50 +212,31 @@ export function LandingFeatures() {
           </div>
         </div>
 
-        {/* 4. Client Directory & Financial Reports (feature-hammam.png) */}
+        {/* 4. Client Directory & Financial Reports (clients.png + client-detailes.png) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-7 order-2 lg:order-1 relative">
-            <div className="relative rounded-3xl overflow-hidden border border-[#EAE4F2] shadow-xl shadow-[#33283D]/10 aspect-[4/3]">
+            {/* Back Card: Client Directory */}
+            <div className="w-[92%] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#EAE4F2] bg-white shadow-lg shadow-[#33283D]/10">
               <Image
-                src="/images/landing/feature-hammam.png"
+                src="/images/landing/clients.png"
                 alt={t("landing.featureClientsImageAlt")}
-                fill
-                sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover"
+                width={1440}
+                height={820}
+                sizes="(max-width: 1024px) 92vw, 54vw"
+                className="w-full h-auto object-contain block"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#33283D]/55 via-transparent to-transparent" />
             </div>
 
-            {/* Floating MAD Revenue Breakdown Card */}
-            <div className="relative -mt-14 mx-4 sm:mx-6 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#EAE4F2] p-4 sm:p-5 shadow-lg space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#7A6F86]">
-                  {t("landing.featureClientsCardTitle")}
-                </span>
-                <span className="text-sm font-extrabold text-[#33283D]">
-                  148 900 <span className="text-xs text-[#7455A4]">MAD</span>
-                </span>
-              </div>
-              <div className="space-y-2">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span className="text-[#5A4D66]">{t("landing.featureClientsServicesShare")}</span>
-                    <span className="font-bold text-[#33283D]">78%</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#F0EAF7] overflow-hidden">
-                    <div className="h-full w-[78%] rounded-full bg-[#7455A4]" />
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span className="text-[#5A4D66]">{t("landing.featureClientsProductsShare")}</span>
-                    <span className="font-bold text-[#33283D]">22%</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#F0EAF7] overflow-hidden">
-                    <div className="h-full w-[22%] rounded-full bg-[#C89B54]" />
-                  </div>
-                </div>
-              </div>
+            {/* Foreground Card: Client Profile & History */}
+            <div className="relative -mt-10 sm:-mt-16 ml-auto w-[92%] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-white ring-1 ring-[#EAE4F2] bg-white shadow-2xl shadow-[#33283D]/15">
+              <Image
+                src="/images/landing/client-detailes.png"
+                alt={t("landing.featureClientsTitle")}
+                width={1440}
+                height={860}
+                sizes="(max-width: 1024px) 92vw, 54vw"
+                className="w-full h-auto object-contain block"
+              />
             </div>
           </div>
 
