@@ -3,6 +3,10 @@ import PlatformClientLayout from "./PlatformClientLayout";
 
 export const metadata: Metadata = {
   title: "Platform",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function PlatformLayout({

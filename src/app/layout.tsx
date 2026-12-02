@@ -15,12 +15,37 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://yospa.ma").replace(/\/+$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Yospa | Modern Spa Management",
-    template: "%s | Yospa",
+    default: "YoSpa — Logiciel de gestion pour Spas, Hammams & Centres de Bien-être au Maroc",
+    template: "%s | YoSpa",
   },
-  description: "Multi-tenant gym and spa management platform.",
+  description:
+    "Logiciel tout-en-un de gestion pour spas, hammams, instituts de beauté et centres de bien-être au Maroc : agenda des réservations, gestion multi-équipes, fichier clients, stock produits et caisse en MAD.",
+  keywords: [
+    "logiciel spa maroc",
+    "gestion hammam",
+    "agenda spa",
+    "caisse spa MAD",
+    "réservation massage",
+    "logiciel institut de beauté maroc",
+    "gestion centre bien-être",
+    "YoSpa",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined,
+  },
   icons: {
     icon: "/favi.jpg",
     apple: "/favi.jpg",
