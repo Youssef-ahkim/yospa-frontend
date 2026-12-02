@@ -8,25 +8,36 @@ export type { Role, User, Spa };
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
   isLoading: boolean;
-  login: (token: string, user: User, redirectTo?: string) => void;
+  login: (user: User, redirectTo?: string) => void;
   logout: () => Promise<void>;
+}
+
+const AUTH_CHANNEL_NAME = 'yospa_auth';
+
+type AuthSyncMessage = { type: 'login' } | { type: 'logout' };
+
+function broadcastAuthEvent(message: AuthSyncMessage) {
+  if (typeof window === 'undefined' || typeof BroadcastChannel === 'undefined') return;
+  try {
+    const channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+    channel.postMessage(message);
+    channel.close();
+  } catch {
+    // Ignore BroadcastChannel errors in restricted contexts
+  }
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const router = useRouter();
 
   // Handler for 401s notified by apiFetch.
   // AuthContext is the single owner of clearing state and redirecting once.
   const handleUnauthorized = useCallback((currentPath?: string) => {
-    localStorage.removeItem('yospa_token');
-    setToken(null);
     setUser(null);
     setIsLoading(false);
 
@@ -39,8 +50,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Handler for 403 Account Deactivated.
   const handleDeactivated = useCallback(() => {
-    localStorage.removeItem('yospa_token');
-    setToken(null);
     setUser(null);
     setIsLoading(false);
 
@@ -59,59 +68,58 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [handleUnauthorized, handleDeactivated]);
 
-  // Initial session validation on mount
+  // Initial session validation on mount via HttpOnly cookie
   useEffect(() => {
-    const storedToken = localStorage.getItem('yospa_token');
-    if (storedToken) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Hydrate active session token from local storage on mount
-      setToken(storedToken);
-      apiFetch<User>('/user', { token: storedToken })
-        .then((userData) => {
+    let active = true;
+
+    apiFetch<User>('/user', { skipUnauthorizedHandler: true })
+      .then((userData) => {
+        if (active) {
           setUser(userData);
-        })
-        .catch((err: unknown) => {
-          if (err instanceof ApiError && err.status === 429) {
-            return;
-          }
-          localStorage.removeItem('yospa_token');
-          setToken(null);
-          setUser(null);
-        })
-        .finally(() => {
+        }
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        if (err instanceof ApiError && err.status === 429) {
+          return;
+        }
+        setUser(null);
+      })
+      .finally(() => {
+        if (active) {
           setIsLoading(false);
-        });
-    } else {
-      setIsLoading(false);
-    }
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // Multi-tab sync via storage events (browser fires this only across different tabs)
+  // Multi-tab sync via BroadcastChannel (no secrets stored in localStorage)
   useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key !== 'yospa_token') return;
+    if (typeof window === 'undefined' || typeof BroadcastChannel === 'undefined') return;
 
-      const newToken = e.newValue;
-      if (!newToken) {
-        // Token was removed in another tab -> clear state and redirect to /login once
-        setToken(null);
+    const channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+    const handleMessage = (event: MessageEvent<AuthSyncMessage>) => {
+      const payload = event.data;
+      if (!payload || typeof payload !== 'object') return;
+
+      if (payload.type === 'logout') {
         setUser(null);
         setIsLoading(false);
-        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
           const currentPath = window.location.pathname + window.location.search;
           const safeNext = getSafeRedirectPath(currentPath);
           router.replace(`/login?next=${encodeURIComponent(safeNext)}`);
         }
-      } else if (newToken !== token) {
-        // Token was changed/updated in another tab -> re-fetch /user with the new token
-        setToken(newToken);
+      } else if (payload.type === 'login') {
         setIsLoading(true);
-        apiFetch<User>('/user', { token: newToken })
+        apiFetch<User>('/user', { skipUnauthorizedHandler: true })
           .then((userData) => {
             setUser(userData);
           })
           .catch(() => {
-            localStorage.removeItem('yospa_token');
-            setToken(null);
             setUser(null);
           })
           .finally(() => {
@@ -120,39 +128,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    window.addEventListener('storage', handleStorageChange);
+    channel.addEventListener('message', handleMessage);
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
+      channel.removeEventListener('message', handleMessage);
+      channel.close();
     };
-  }, [token, router]);
+  }, [router]);
 
-  const login = (newToken: string, newUser: User, redirectTo?: string) => {
-    localStorage.setItem('yospa_token', newToken);
-    setToken(newToken);
+  const login = (newUser: User, redirectTo?: string) => {
     setUser(newUser);
     setIsLoading(false);
+    broadcastAuthEvent({ type: 'login' });
     const destination = getSafeRedirectPath(redirectTo, newUser.role);
     router.replace(destination);
   };
 
   const logout = async () => {
     try {
-      if (token) {
-        await apiFetch('/logout', { method: 'POST', token });
-      }
+      await apiFetch('/logout', { method: 'POST', skipUnauthorizedHandler: true });
     } catch {
       // Ignore network errors on logout, state must be cleared regardless
     } finally {
-      localStorage.removeItem('yospa_token');
-      setToken(null);
       setUser(null);
       setIsLoading(false);
+      broadcastAuthEvent({ type: 'logout' });
       router.replace('/login');
     }
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

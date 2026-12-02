@@ -13,7 +13,6 @@ import { Eye, EyeOff, AlertCircle } from "lucide-react";
 
 interface LoginResponse {
   message?: string;
-  token: string;
   user: User;
 }
 
@@ -126,7 +125,7 @@ function LoginFormContent() {
 
       const destination = getSafeRedirectPath(nextParam);
       // Single redirect handled by login()
-      login(data.token, data.user, destination);
+      login(data.user, destination);
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 429) {
         const seconds = err.retryAfter && err.retryAfter > 0 ? err.retryAfter : 60;

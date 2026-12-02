@@ -96,22 +96,15 @@ export function setOnRateLimitHandler(handler: RateLimitHandler | null) {
 }
 
 interface FetchOptions extends RequestInit {
-  token?: string;
+  skipUnauthorizedHandler?: boolean;
 }
 
 export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}): Promise<T> {
-  const { token, headers, ...customOptions } = options;
-
-  // Retrieve token from localStorage if running in the browser and token wasn't explicitly passed
-  let authToken = token;
-  if (!authToken && typeof window !== 'undefined') {
-    authToken = localStorage.getItem('yospa_token') || undefined;
-  }
+  const { skipUnauthorizedHandler = false, headers, ...customOptions } = options;
 
   const defaultHeaders: HeadersInit = {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
-    ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}),
     ...headers,
   };
 
@@ -119,6 +112,7 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
   try {
     response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...customOptions,
+      credentials: 'include',
       headers: defaultHeaders,
     });
   } catch {
@@ -144,23 +138,19 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
   }
 
   // Handle 401 Unauthorized (expired or missing session).
-  // Skip expiry handling only when the path is exactly "/login" (so credential failures stay normal errors).
+  // Skip expiry handling when probing session silently or when the path is "/login".
   if (response.status === 401 && endpoint !== '/login') {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('yospa_token');
-      if (onUnauthorizedHandler) {
-        const currentPath = window.location.pathname + window.location.search;
-        onUnauthorizedHandler(currentPath);
-      }
+    if (!skipUnauthorizedHandler && typeof window !== 'undefined' && onUnauthorizedHandler) {
+      const currentPath = window.location.pathname + window.location.search;
+      onUnauthorizedHandler(currentPath);
     }
     throw new ApiError('Unauthenticated', 401);
   }
 
   // Handle 403 Deactivated account ("Your account has been deactivated.")
-  // Evicts token and triggers redirect to login with deactivated banner.
+  // Triggers redirect to login with deactivated banner.
   if (response.status === 403 && data?.message === 'Your account has been deactivated.') {
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('yospa_token');
       if (onDeactivatedHandler) {
         onDeactivatedHandler();
       } else if (window.location.pathname !== '/login') {
