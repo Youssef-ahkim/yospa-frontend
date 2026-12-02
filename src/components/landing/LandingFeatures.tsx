@@ -64,13 +64,6 @@ export function LandingFeatures() {
     },
   ];
 
-  const teamChips = [
-    { name: t("landing.previewTeamCoiffure"), count: "5", color: "bg-[#F0EAF7] text-[#7455A4]" },
-    { name: t("landing.previewTeamHammam"), count: "4", color: "bg-amber-50 text-amber-700" },
-    { name: t("landing.previewTeamMassage"), count: "3", color: "bg-emerald-50 text-emerald-700" },
-    { name: t("landing.previewTeamMenage"), count: "2", color: "bg-sky-50 text-sky-700" },
-  ];
-
   return (
     <section id="features" className="py-20 lg:py-28 bg-gradient-to-b from-white to-[#FAF8FC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 lg:space-y-28">
@@ -167,29 +160,6 @@ export function LandingFeatures() {
                 sizes="(max-width: 1024px) 100vw, 58vw"
                 className="w-full h-auto object-contain block"
               />
-            </div>
-
-            {/* Department Summary Card */}
-            <div className="relative mt-3 mx-2 sm:mx-4 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#EAE4F2] p-4 shadow-md space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#7A6F86]">
-                  {t("landing.featureTeamsCardTitle")}
-                </p>
-                <span className="text-xs font-semibold text-[#7455A4]">
-                  {t("landing.featureTeamsCardCount")}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {teamChips.map((chip) => (
-                  <div
-                    key={chip.name}
-                    className={`rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between ${chip.color}`}
-                  >
-                    <span className="truncate">{chip.name}</span>
-                    <span className="font-bold ml-1.5">{chip.count}</span>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
 
