@@ -155,22 +155,22 @@ export function LandingFeatures() {
           </div>
         </div>
 
-        {/* 2. Multi-Team & Therapist Management (feature-salon.png) */}
+        {/* 2. Multi-Team & Therapist Management (Multi-Team.png) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-7 order-2 lg:order-1 relative">
-            <div className="relative rounded-3xl overflow-hidden border border-[#EAE4F2] shadow-xl shadow-[#33283D]/10 aspect-[4/3]">
+            <div className="relative rounded-3xl overflow-hidden border border-[#EAE4F2] bg-white shadow-xl shadow-[#33283D]/10">
               <Image
-                src="/images/landing/feature-salon.png"
+                src="/images/landing/Multi-Team.png"
                 alt={t("landing.featureTeamsImageAlt")}
-                fill
-                sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover"
+                width={1440}
+                height={900}
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="w-full h-auto object-contain block"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#33283D]/55 via-transparent to-transparent" />
             </div>
 
-            {/* Floating Department Card */}
-            <div className="relative -mt-12 mx-4 sm:mx-6 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#EAE4F2] p-4 shadow-lg space-y-3">
+            {/* Department Summary Card */}
+            <div className="relative mt-3 mx-2 sm:mx-4 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#EAE4F2] p-4 shadow-md space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#7A6F86]">
                   {t("landing.featureTeamsCardTitle")}
