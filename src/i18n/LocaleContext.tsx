@@ -3,10 +3,10 @@
 import React, {
   createContext,
   useContext,
-  useState,
   useEffect,
   useCallback,
   useMemo,
+  useSyncExternalStore,
 } from "react";
 import fr from "./fr.json";
 import en from "./en.json";
@@ -66,7 +66,34 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
   });
 }
 
-function getInitialLocale(): Locale {
+const localeListeners = new Set<() => void>();
+let memoryLocale: Locale | null = null;
+
+function notifyLocaleListeners() {
+  localeListeners.forEach((listener) => listener());
+}
+
+function subscribeLocale(callback: () => void) {
+  localeListeners.add(callback);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY) {
+      memoryLocale = null;
+      callback();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+  return () => {
+    localeListeners.delete(callback);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorage);
+    }
+  };
+}
+
+function getClientLocaleSnapshot(): Locale {
+  if (memoryLocale) return memoryLocale;
   if (typeof window === "undefined") return "fr";
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -83,8 +110,16 @@ function getInitialLocale(): Locale {
   return "fr";
 }
 
+function getServerLocaleSnapshot(): Locale {
+  return "fr";
+}
+
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => getInitialLocale());
+  const locale = useSyncExternalStore(
+    subscribeLocale,
+    getClientLocaleSnapshot,
+    getServerLocaleSnapshot
+  );
 
   // Sync document.documentElement.lang with active locale
   useEffect(() => {
@@ -92,7 +127,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   }, [locale]);
 
   const setLocale = useCallback((nextLocale: Locale) => {
-    setLocaleState(nextLocale);
+    memoryLocale = nextLocale;
     if (typeof window !== "undefined") {
       try {
         window.localStorage.setItem(STORAGE_KEY, nextLocale);
@@ -102,6 +137,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
         // ignore localStorage/cookie errors in strict sandboxes
       }
     }
+    notifyLocaleListeners();
   }, []);
 
   const t = useCallback(
