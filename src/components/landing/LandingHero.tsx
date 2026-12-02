@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { HeroAuthButton } from "@/components/AuthButtons";
 import { useLocale } from "@/i18n";
@@ -29,11 +29,6 @@ export function LandingHero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Editorial Column */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0EAF7] border border-[#C9B8E2]/70 text-[#7455A4] text-xs font-semibold tracking-wide shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#C89B54]" />
-              <span>{t("landing.heroBadge")}</span>
-            </div>
-
             <h1 className="text-4xl sm:text-5xl lg:text-[3.2rem] font-extrabold tracking-tight text-[#33283D] leading-[1.08]">
               {t("landing.heroTitle")}{" "}
               <span className="gradient-text">{t("landing.heroTitleHighlight")}</span>
