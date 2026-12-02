@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, User } from "@/context/AuthContext";
 import { apiFetch, ApiError, getSafeRedirectPath } from "@/lib/api";
@@ -144,8 +145,8 @@ function LoginFormContent() {
   // Render nothing while verifying existing session or redirecting signed-in user
   if (isAuthLoading || user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-        <div className="flex flex-col items-center gap-3">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF8FC]">
+        <div className="flex flex-col items-center gap-4">
           <Image
             src="/logo.png"
             alt="YoSpa"
@@ -154,31 +155,25 @@ function LoginFormContent() {
             className="h-16 sm:h-20 w-auto object-contain"
             priority
           />
-          <Spinner className="w-5 h-5 text-indigo-500" />
+          <Spinner className="w-5 h-5 text-[#7455A4]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex relative">
-      {/* Top right language switcher */}
-      <div className="absolute top-4 right-4 z-20">
-        <LanguageSwitcher />
-      </div>
-
-      {/* Left branding panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 flex-col justify-between p-12">
-        {/* Background decoration */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-32 -left-32 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
-          <div className="absolute -bottom-32 -right-16 w-80 h-80 bg-purple-400/20 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-indigo-400/10 rounded-full blur-2xl" />
+    <div className="min-h-screen w-full flex bg-white text-[#33283D]">
+      {/* Left Half: Clean Minimalist Sign-In Form */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-between px-6 sm:px-12 lg:px-16 py-6 sm:py-8 bg-white">
+        {/* Top bar with Language Switcher */}
+        <div className="flex items-center justify-end">
+          <LanguageSwitcher />
         </div>
 
-        {/* Logo */}
-        <div className="relative flex items-center">
-          <div className="bg-white/95 backdrop-blur-sm px-4 py-2 rounded-2xl shadow-md">
+        {/* Centered Form Column */}
+        <div className="w-full max-w-[400px] mx-auto my-auto py-8 space-y-7">
+          {/* YoSpa Logo */}
+          <Link href="/" className="inline-flex items-center">
             <Image
               src="/logo.png"
               alt="YoSpa"
@@ -187,72 +182,21 @@ function LoginFormContent() {
               className="h-14 w-auto object-contain"
               priority
             />
-          </div>
-        </div>
-
-        {/* Center content */}
-        <div className="relative space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-white/90 text-xs font-medium">{t("landing.heroBadge")}</span>
-          </div>
-          <h1 className="text-4xl font-extrabold text-white leading-tight tracking-tight">
-            {t("landing.heroTitle")}<br />
-            <span className="text-indigo-200">{t("landing.heroTitleHighlight")}</span>
-          </h1>
-          <p className="text-indigo-200 text-base leading-relaxed max-w-sm">
-            {t("landing.heroSubtitle")}
-          </p>
-
-          {/* Feature pills */}
-          <div className="flex flex-wrap gap-2 pt-2">
-            {[t("nav.clients"), t("nav.reservations"), t("dashboard.revenue"), t("landing.featureClientsTitle")].map((f) => (
-              <span
-                key={f}
-                className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white/80 text-xs font-medium backdrop-blur-sm"
-              >
-                {f}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="relative">
-          <p className="text-indigo-300/70 text-xs">
-            © 2026 Yospa · {t("landing.footerRights")}
-          </p>
-        </div>
-      </div>
-
-      {/* Right form panel */}
-      <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-indigo-50/30 px-6 py-12">
-        <div className="w-full max-w-md space-y-8">
-          {/* Mobile logo */}
-          <div className="flex lg:hidden items-center justify-center">
-            <Image
-              src="/logo.png"
-              alt="YoSpa"
-              height={64}
-              width={Math.round((64 * 1672) / 941)}
-              className="h-16 w-auto object-contain"
-              priority
-            />
-          </div>
+          </Link>
 
           {/* Heading */}
-          <div className="space-y-1">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
+          <div className="space-y-1.5">
+            <h1 className="text-3xl font-extrabold text-[#33283D] tracking-tight">
               {t("auth.title")}
-            </h2>
-            <p className="text-sm text-gray-500">
+            </h1>
+            <p className="text-sm text-[#7A6F86]">
               {t("auth.subtitle")}
             </p>
           </div>
 
           {/* Session Expired Banner */}
           {sessionExpired && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 animate-in fade-in duration-200">
+            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 animate-in fade-in duration-200">
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-600" />
               <p className="text-sm font-medium">{t("auth.sessionExpiredDesc")}</p>
             </div>
@@ -260,7 +204,7 @@ function LoginFormContent() {
 
           {/* Account Deactivated Banner */}
           {accountDeactivated && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 animate-in fade-in duration-200">
+            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 animate-in fade-in duration-200">
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-600" />
               <p className="text-sm font-medium">{t("auth.accountDeactivatedDesc")}</p>
             </div>
@@ -268,7 +212,7 @@ function LoginFormContent() {
 
           {/* Error message */}
           {error && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 animate-in fade-in duration-200">
+            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 animate-in fade-in duration-200">
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <p className="text-sm font-medium">{error}</p>
             </div>
@@ -279,7 +223,7 @@ function LoginFormContent() {
             <div className="space-y-1.5">
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-[#33283D]"
               >
                 {t("auth.emailLabel")}
               </label>
@@ -291,7 +235,7 @@ function LoginFormContent() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="block w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white shadow-sm placeholder-gray-400 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:border-gray-300"
+                className="block w-full px-3.5 py-2.5 border border-[#E2DAE9] rounded-xl bg-white text-[#33283D] placeholder-[#9E93AA] text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#7455A4]/25 focus:border-[#7455A4] hover:border-[#C9B8E2]"
                 placeholder={t("auth.emailPlaceholder")}
               />
             </div>
@@ -299,7 +243,7 @@ function LoginFormContent() {
             <div className="space-y-1.5">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-[#33283D]"
               >
                 {t("auth.passwordLabel")}
               </label>
@@ -312,13 +256,13 @@ function LoginFormContent() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full px-4 py-2.5 pr-11 border border-gray-200 rounded-xl bg-white shadow-sm placeholder-gray-400 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:border-gray-300"
+                  className="block w-full px-3.5 py-2.5 pr-11 border border-[#E2DAE9] rounded-xl bg-white text-[#33283D] placeholder-[#9E93AA] text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#7455A4]/25 focus:border-[#7455A4] hover:border-[#C9B8E2]"
                   placeholder={t("auth.passwordPlaceholder")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-0.5 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9E93AA] hover:text-[#33283D] transition-colors p-0.5 cursor-pointer"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -329,7 +273,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isLoading || countdown > 0}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-md shadow-indigo-200 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7455A4] to-[#5E4387] hover:from-[#674A94] hover:to-[#503875] shadow-md shadow-[#7455A4]/25 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -343,6 +287,37 @@ function LoginFormContent() {
               )}
             </button>
           </form>
+        </div>
+
+        {/* Minimal Footer */}
+        <div className="text-center lg:text-left">
+          <p className="text-xs text-[#9E93AA]">
+            © 2026 YoSpa.ma · {t("landing.footerRights")}
+          </p>
+        </div>
+      </div>
+
+      {/* Right Half: Framed Dashboard Preview Canvas (Horizon-inspired) */}
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#F4F0FA] items-center justify-end pl-14 xl:pl-20 py-12">
+        {/* Soft ambient glow */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#C9B8E2]/30 blur-3xl" />
+          <div className="absolute -bottom-24 left-10 w-80 h-80 rounded-full bg-[#E8D5B7]/25 blur-3xl" />
+        </div>
+
+        {/* Sleek Framed Dashboard Preview bleeding cleanly to the right edge */}
+        <div className="relative w-full">
+          <div className="w-[125%] max-w-none rounded-l-2xl border-y-[5px] border-l-[5px] border-[#1F1827] bg-white shadow-2xl shadow-[#33283D]/15 overflow-hidden">
+            <Image
+              src="/images/landing/dashboard.png"
+              alt="YoSpa Dashboard"
+              width={1920}
+              height={1080}
+              priority
+              sizes="65vw"
+              className="w-full h-auto object-cover object-left block"
+            />
+          </div>
         </div>
       </div>
     </div>
