@@ -1,6 +1,61 @@
 import { Role } from '@/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
+const CROSS_DOMAIN_TOKEN_KEY = 'yospa_session_token';
+
+function isLocalHostname(hostname: string): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
+function getRegistrableRootDomain(hostname: string): string {
+  const clean = hostname.toLowerCase().replace(/\.$/, '');
+  const parts = clean.split('.');
+  if (parts.length <= 2) return clean;
+  return parts.slice(-2).join('.');
+}
+
+/**
+ * Returns true only when the browser origin and NEXT_PUBLIC_API_URL live on
+ * different registrable root domains (e.g. vercel.app vs duckdns.org).
+ * Same-domain production (yospa.ma <-> api.yospa.ma) and local dev
+ * (localhost <-> 127.0.0.1) return false and use direct HttpOnly cookies.
+ */
+export function isCrossDomainApi(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const apiUrl = new URL(API_BASE_URL);
+    const currentHost = window.location.hostname;
+    const apiHost = apiUrl.hostname;
+    if (isLocalHostname(currentHost) && isLocalHostname(apiHost)) {
+      return false;
+    }
+    return getRegistrableRootDomain(currentHost) !== getRegistrableRootDomain(apiHost);
+  } catch {
+    return false;
+  }
+}
+
+function getCrossDomainToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem(CROSS_DOMAIN_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setCrossDomainToken(token: string | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) {
+      window.sessionStorage.setItem(CROSS_DOMAIN_TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(CROSS_DOMAIN_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore sessionStorage errors in restricted browser modes
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -101,21 +156,35 @@ interface FetchOptions extends RequestInit {
 
 export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}): Promise<T> {
   const { skipUnauthorizedHandler = false, headers, ...customOptions } = options;
+  const crossDomain = isCrossDomainApi();
+
+  let targetUrl = `${API_BASE_URL}${endpoint}`;
+  if (crossDomain && endpoint === '/login') {
+    targetUrl = '/api/auth/login';
+  } else if (crossDomain && endpoint === '/logout') {
+    targetUrl = '/api/auth/logout';
+  }
+
+  const crossDomainToken = crossDomain && endpoint !== '/login' ? getCrossDomainToken() : null;
 
   const defaultHeaders: HeadersInit = {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
+    ...(crossDomainToken ? { 'Authorization': `Bearer ${crossDomainToken}` } : {}),
     ...headers,
   };
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    response = await fetch(targetUrl, {
       ...customOptions,
       credentials: 'include',
       headers: defaultHeaders,
     });
   } catch {
+    if (crossDomain && endpoint === '/logout') {
+      setCrossDomainToken(null);
+    }
     // Network error, likely offline
     throw new ApiError('Offline', 0);
   }
@@ -140,6 +209,9 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
   // Handle 401 Unauthorized (expired or missing session).
   // Skip expiry handling when probing session silently or when the path is "/login".
   if (response.status === 401 && endpoint !== '/login') {
+    if (crossDomain) {
+      setCrossDomainToken(null);
+    }
     if (!skipUnauthorizedHandler && typeof window !== 'undefined' && onUnauthorizedHandler) {
       const currentPath = window.location.pathname + window.location.search;
       onUnauthorizedHandler(currentPath);
@@ -150,6 +222,9 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
   // Handle 403 Deactivated account ("Your account has been deactivated.")
   // Triggers redirect to login with deactivated banner.
   if (response.status === 403 && data?.message === 'Your account has been deactivated.') {
+    if (crossDomain) {
+      setCrossDomainToken(null);
+    }
     if (typeof window !== 'undefined') {
       if (onDeactivatedHandler) {
         onDeactivatedHandler();
@@ -189,6 +264,14 @@ export async function apiFetch<T>(endpoint: string, options: FetchOptions = {}):
       data?.errors,
       data
     );
+  }
+
+  if (crossDomain) {
+    if (endpoint === '/login' && typeof data?.token === 'string' && data.token) {
+      setCrossDomainToken(data.token);
+    } else if (endpoint === '/logout') {
+      setCrossDomainToken(null);
+    }
   }
 
   return data as T;
