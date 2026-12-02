@@ -97,9 +97,8 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
           </div>
 
           {/* Companion Launch Offer Card — 7 jours d'essai offerts + Mise en place incluse */}
-          <div className="lg:col-span-5 rounded-3xl bg-white border-2 border-[#C9B8E2]/80 p-7 sm:p-9 shadow-xl shadow-[#7455A4]/5 flex flex-col justify-between space-y-6">
-            <div className="space-y-6">
-              <div className="space-y-5">
+          <div className="lg:col-span-5 rounded-3xl bg-white border-2 border-[#C9B8E2]/80 p-7 sm:p-9 shadow-xl shadow-[#7455A4]/5 flex flex-col justify-between gap-6">
+            <div className="flex-1 flex flex-col justify-center space-y-6 py-2">
                 <div className="flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-[#F0EAF7] text-[#7455A4] flex items-center justify-center shrink-0">
                     <Gift className="w-5 h-5" />
@@ -141,7 +140,6 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
                     </p>
                   </div>
                 </div>
-              </div>
             </div>
 
             <button
