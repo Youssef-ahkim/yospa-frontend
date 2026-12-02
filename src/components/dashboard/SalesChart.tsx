@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { ChevronDown, Check, TrendingUp, AlertCircle, RotateCcw } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { parseNaiveDateTime, formatTime24 } from "@/lib/dates";
 import { SalesReportData, SalesReportRange, SalesBucket } from "@/types";
 import { useLocale } from "@/i18n";
 
@@ -15,7 +16,7 @@ interface SalesChartProps {
 }
 
 export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartProps) {
-  const { t, formatCurrency } = useLocale();
+  const { locale, t, formatCurrency } = useLocale();
   const [metricType, setMetricType] = useState<MetricType>("revenue");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [showMetricDropdown, setShowMetricDropdown] = useState(false);
@@ -150,6 +151,27 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
     const last = nonFuturePoints[nonFuturePoints.length - 1];
     return `${primaryLinePath} L ${last.x} ${svgHeight - paddingY} L ${first.x} ${svgHeight - paddingY} Z`;
   }, [primaryLinePath, nonFuturePoints]);
+
+  const formatBucketLabel = useCallback(
+    (bucket: SalesBucket): string => {
+      if (!bucket.start) return bucket.label;
+      const d = parseNaiveDateTime(bucket.start);
+      if (isNaN(d.getTime())) return bucket.label;
+
+      const localeTag = locale === "fr" ? "fr-FR" : "en-US";
+      if (range === "1d") {
+        return formatTime24(d);
+      }
+      if (range === "12m") {
+        return new Intl.DateTimeFormat(localeTag, { month: "short" }).format(d);
+      }
+      return new Intl.DateTimeFormat(localeTag, {
+        day: "numeric",
+        month: "short",
+      }).format(d);
+    },
+    [locale, range]
+  );
 
   // Visible bottom label indices
   const visibleIndices = useMemo(() => {
@@ -415,7 +437,7 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
                   >
                     <div className="bg-[#33283D] text-white p-3 rounded-2xl shadow-xl text-left border border-white/10 min-w-[130px] space-y-1">
                       <p className="text-[11px] font-bold text-white border-b border-white/10 pb-1">
-                        {nonFuturePoints[hoveredIndex].data.label}
+                        {formatBucketLabel(nonFuturePoints[hoveredIndex].data)}
                       </p>
                       <div className="space-y-0.5 text-[10px] text-white/80 pt-0.5">
                         <p className="flex items-center gap-1.5 font-medium">
@@ -455,13 +477,13 @@ export function SalesChart({ range, onRangeChange, canSeeRevenue }: SalesChartPr
                       }
                     }}
                     disabled={d.isFuture}
-                    className={`transition-colors ${
+                    className={`transition-colors whitespace-nowrap ${
                       d.isFuture
                         ? "text-[#7A6F86]/35 cursor-default"
                         : "hover:text-[#7455A4] cursor-pointer"
                     }`}
                   >
-                    {d.label}
+                    {formatBucketLabel(d)}
                   </button>
                 );
               })}
