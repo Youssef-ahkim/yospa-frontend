@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Gift, MessageCircle, Settings2, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Gift, MessageCircle, Settings2 } from "lucide-react";
 import { useLocale } from "@/i18n";
 
 interface LandingPricingProps {
@@ -52,13 +52,9 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
             />
 
             <div className="relative space-y-6">
-              <div className="flex items-center justify-between gap-3">
+              <div>
                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C9B8E2]">
                   {t("landing.pricingTier2Name")}
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-[#F5D796]">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {t("landing.pricingPopularBadge")}
                 </span>
               </div>
 
@@ -100,14 +96,9 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
             </div>
           </div>
 
-          {/* Companion Launch Offer Card — 1 mois d'essai offert + Mise en place incluse */}
+          {/* Companion Launch Offer Card — 7 jours d'essai offerts + Mise en place incluse */}
           <div className="lg:col-span-5 rounded-3xl bg-white border-2 border-[#C9B8E2]/80 p-7 sm:p-9 shadow-xl shadow-[#7455A4]/5 flex flex-col justify-between space-y-6">
             <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-bold">
-                <Gift className="w-3.5 h-3.5 text-amber-600" />
-                <span>{t("landing.pricingOfferTitle")}</span>
-              </div>
-
               <div className="space-y-5">
                 <div className="flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-[#F0EAF7] text-[#7455A4] flex items-center justify-center shrink-0">
