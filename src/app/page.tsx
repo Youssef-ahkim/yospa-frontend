@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { LandingNavbar } from "@/components/landing/LandingNavbar";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { LandingMetrics } from "@/components/landing/LandingMetrics";
@@ -11,8 +10,6 @@ import { LandingFaqAndContact } from "@/components/landing/LandingFaqAndContact"
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export default function LandingPage() {
-  const [selectedPlan, setSelectedPlan] = useState("");
-
   return (
     <div className="min-h-screen bg-[#FAF8FC] text-[#33283D] flex flex-col">
       <LandingNavbar />
@@ -22,11 +19,8 @@ export default function LandingPage() {
         <LandingMetrics />
         <LandingFeatures />
         <LandingWorkflow />
-        <LandingPricing onSelectPlan={setSelectedPlan} />
-        <LandingFaqAndContact
-          selectedPlan={selectedPlan}
-          onSelectPlan={setSelectedPlan}
-        />
+        <LandingPricing />
+        <LandingFaqAndContact />
       </main>
 
       <LandingFooter />

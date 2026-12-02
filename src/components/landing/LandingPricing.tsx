@@ -3,11 +3,7 @@
 import { ArrowRight, Check, Gift, MessageCircle, Settings2 } from "lucide-react";
 import { useLocale } from "@/i18n";
 
-interface LandingPricingProps {
-  onSelectPlan: (planName: string) => void;
-}
-
-export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
+export function LandingPricing() {
   const { t } = useLocale();
 
   const proFeatures = [
@@ -19,8 +15,7 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
     t("landing.pricingTier2F6"),
   ];
 
-  const handlePlanClick = (planName: string) => {
-    onSelectPlan(planName);
+  const handlePlanClick = () => {
     const el = document.getElementById("contact");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
@@ -87,7 +82,7 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
             <div className="relative pt-8">
               <button
                 type="button"
-                onClick={() => handlePlanClick(t("landing.pricingTier1Name"))}
+                onClick={handlePlanClick}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-sm sm:text-base font-semibold bg-[#7455A4] hover:bg-[#8666B8] text-white shadow-lg shadow-[#7455A4]/30 transition-all cursor-pointer"
               >
                 <span>{t("landing.pricingTier2Cta")}</span>
@@ -144,7 +139,7 @@ export function LandingPricing({ onSelectPlan }: LandingPricingProps) {
 
             <button
               type="button"
-              onClick={() => handlePlanClick(t("landing.pricingTier1Name"))}
+              onClick={handlePlanClick}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold bg-[#F0EAF7] hover:bg-[#E5DAF3] text-[#7455A4] transition-colors cursor-pointer"
             >
               <span>{t("landing.pricingOfferCta")}</span>
