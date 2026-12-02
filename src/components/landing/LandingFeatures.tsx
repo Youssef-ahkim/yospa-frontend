@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import {
-  AlertTriangle,
   BarChart3,
   Calendar,
   Check,
@@ -40,27 +39,6 @@ export function LandingFeatures() {
       status: t("landing.previewStatusCancelled"),
       badge: "bg-rose-50 text-rose-700 border-rose-200",
       bar: "bg-rose-400",
-    },
-  ];
-
-  const stockItems = [
-    {
-      name: t("landing.featureCatalogProduct1"),
-      price: "240 MAD",
-      status: t("landing.featureCatalogInStock"),
-      badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    },
-    {
-      name: t("landing.featureCatalogProduct2"),
-      price: "95 MAD",
-      status: t("landing.featureCatalogLowStock"),
-      badge: "bg-amber-50 text-amber-700 border-amber-200",
-    },
-    {
-      name: t("landing.featureCatalogProduct3"),
-      price: "120 MAD",
-      status: t("landing.featureCatalogOutOfStock"),
-      badge: "bg-rose-50 text-rose-700 border-rose-200",
     },
   ];
 
@@ -221,38 +199,15 @@ export function LandingFeatures() {
           </div>
 
           <div className="lg:col-span-7 relative">
-            <div className="relative rounded-3xl overflow-hidden border border-[#EAE4F2] shadow-xl shadow-[#33283D]/10 aspect-[4/3]">
+            <div className="relative rounded-3xl overflow-hidden border border-[#EAE4F2] bg-white shadow-xl shadow-[#33283D]/10">
               <Image
-                src="/images/landing/feature-care.png"
+                src="/images/landing/Products.png"
                 alt={t("landing.featureCatalogImageAlt")}
-                fill
-                sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover"
+                width={1440}
+                height={820}
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="w-full h-auto object-contain block"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#33283D]/55 via-transparent to-transparent" />
-            </div>
-
-            {/* Floating Stock Card */}
-            <div className="relative -mt-14 mx-4 sm:mx-6 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#EAE4F2] p-4 shadow-lg space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#7A6F86]">
-                  {t("landing.featureCatalogCardTitle")}
-                </span>
-                <AlertTriangle className="w-4 h-4 text-amber-500" />
-              </div>
-              <div className="divide-y divide-[#F0EAF7]">
-                {stockItems.map((item) => (
-                  <div key={item.name} className="py-2 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#33283D] truncate">{item.name}</span>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono font-semibold text-[#5A4D66]">{item.price}</span>
-                      <span className={`px-2 py-0.5 rounded-full font-semibold border ${item.badge}`}>
-                        {item.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>
