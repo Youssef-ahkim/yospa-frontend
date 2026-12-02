@@ -42,11 +42,10 @@ export function LandingFaqAndContact({
 
   const planOptions = [
     t("landing.pricingTier1Name"),
-    t("landing.pricingTier2Name"),
     t("landing.pricingTier3Name"),
   ];
 
-  const activePlanValue = selectedPlan || planOptions[1];
+  const activePlanValue = selectedPlan || planOptions[0];
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
