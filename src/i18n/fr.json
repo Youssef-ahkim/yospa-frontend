@@ -73,7 +73,10 @@
     "invalidCredentials": "Identifiants invalides. Veuillez vérifier votre adresse e-mail et mot de passe.",
     "loginSuccess": "Connexion réussie.",
     "rateLimit": "Trop de tentatives de connexion.",
-    "tryAgainIn": "Réessayez dans {{seconds}} seconde(s)."
+    "tryAgainIn": "Réessayez dans {{seconds}} seconde(s).",
+    "name": "Nom complet",
+    "password": "Mot de passe",
+    "role": "Rôle"
   },
   "nav": {
     "overview": "Tableau de bord",
@@ -133,6 +136,8 @@
     "salesReportLookBookings": "Suivez vos réservations de rendez-vous",
     "noCompletedSales": "Aucune vente terminée sur cette période",
     "noBookingsPeriod": "Aucune réservation enregistrée sur cette période",
+    "price": "Prix",
+    "time": "Heure",
     "chartEmptyHint": "Les rendez-vous de cette période s'afficheront sur le graphique de performance.",
     "searchClientOrService": "Rechercher client ou prestation",
     "orderId": "N° Commande",
@@ -239,7 +244,8 @@
     "personalNotes": "Notes et préférences",
     "lastAppointment": "Dernier rendez-vous",
     "nextAppointment": "Prochain rendez-vous",
-    "noAppointments": "Aucun rendez-vous"
+    "noAppointments": "Aucun rendez-vous",
+    "phone": "Téléphone"
   },
   "services": {
     "title": "Prestations & Soins",
@@ -451,10 +457,14 @@
     "resetFilters": "Réinitialiser les filtres",
     "originalPoster": "Auteur du ticket",
     "platformSupport": "Support Plateforme YoSpa",
+    "category": "Catégorie",
+    "subjectPlaceholder": "Résumé bref du problème ou de la demande",
     "categories": {
       "bug": "Anomalie technique",
+      "feature": "Suggestion / Fonctionnalité",
       "feature_request": "Suggestion / Fonctionnalité",
       "billing": "Facturation",
+      "other": "Autre",
       "general": "Général"
     }
   },

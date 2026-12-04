@@ -132,7 +132,7 @@ export function CreateTicketSlideOver({
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="Brief summary of the issue"
+            placeholder={t("tickets.subjectPlaceholder")}
             maxLength={255}
             disabled={loading}
             className="w-full px-3.5 py-2 text-sm rounded-xl border border-[#EAE4F2] bg-white text-[#33283D] placeholder:text-[#A195AD] focus:outline-hidden focus:ring-2 focus:ring-[#7455A4]/20 focus:border-[#7455A4]"
@@ -140,7 +140,7 @@ export function CreateTicketSlideOver({
         </FormField>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="Category" required error={errors.category}>
+          <FormField label={t("tickets.category")} required error={errors.category}>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as TicketCategory)}

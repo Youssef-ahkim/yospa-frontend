@@ -73,7 +73,10 @@
     "invalidCredentials": "Invalid credentials. Please check your email and password.",
     "loginSuccess": "Signed in successfully.",
     "rateLimit": "Too many login attempts.",
-    "tryAgainIn": "Try again in {{seconds}} second(s)."
+    "tryAgainIn": "Try again in {{seconds}} second(s).",
+    "name": "Full name",
+    "password": "Password",
+    "role": "Role"
   },
   "nav": {
     "overview": "Overview",
@@ -133,6 +136,8 @@
     "salesReportLookBookings": "Look at your appointment bookings",
     "noCompletedSales": "No completed sales in this period",
     "noBookingsPeriod": "No bookings recorded in this period",
+    "price": "Price",
+    "time": "Time",
     "chartEmptyHint": "Appointments within this date range will appear on the performance chart.",
     "searchClientOrService": "Search client or service",
     "orderId": "Order ID",
@@ -239,7 +244,8 @@
     "personalNotes": "Notes and preferences",
     "lastAppointment": "Last appointment",
     "nextAppointment": "Next appointment",
-    "noAppointments": "No appointments"
+    "noAppointments": "No appointments",
+    "phone": "Phone"
   },
   "services": {
     "title": "Services & Treatments",
@@ -451,10 +457,14 @@
     "resetFilters": "Reset filters",
     "originalPoster": "Original Poster",
     "platformSupport": "YoSpa Platform Support",
+    "category": "Category",
+    "subjectPlaceholder": "Brief summary of the issue",
     "categories": {
       "bug": "Technical Bug",
+      "feature": "Feature Request",
       "feature_request": "Feature Request",
       "billing": "Billing",
+      "other": "Other",
       "general": "General"
     }
   },
