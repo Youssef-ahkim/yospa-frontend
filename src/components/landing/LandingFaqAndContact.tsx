@@ -123,7 +123,7 @@ export function LandingFaqAndContact() {
                 </a>
 
                 <a
-                  href="mailto:bonjour@yospa.ma"
+                  href="mailto:contact@yospa.ma"
                   className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/15 text-[#F5D796] flex items-center justify-center shrink-0">
