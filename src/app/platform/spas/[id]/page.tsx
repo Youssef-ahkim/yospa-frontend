@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
 import { useLocale } from "@/i18n";
 import { EditPlatformUserSlideOver } from "@/components/platform/EditPlatformUserSlideOver";
+import { UserPresenceBadge } from "@/components/platform/UserPresenceBadge";
 import {
   ArrowLeft,
   Users,
@@ -47,7 +48,7 @@ function SpaDetailContent({ params }: PageProps) {
   const id = resolvedParams.id;
   const router = useRouter();
   const toast = useToast();
-  const { formatDate } = useLocale();
+  const { t, formatDate } = useLocale();
 
   const [detail, setDetail] = useState<PlatformSpaDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -335,6 +336,15 @@ function SpaDetailContent({ params }: PageProps) {
               />
               {isActive ? "Active" : "Suspended"}
             </span>
+            <UserPresenceBadge
+              isOnline={spa.is_online}
+              lastSeenAt={spa.last_seen_at}
+            />
+            {(spa.online_users_count ?? 0) > 0 && (
+              <span className="text-xs font-semibold text-emerald-700 tabular-nums">
+                {t("platform.onlineCount", { count: spa.online_users_count ?? 0 })}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2 text-xs text-[#7A6F86]">
             <span className="font-mono text-[#7455A4]">/{spa.slug}</span>
@@ -471,6 +481,7 @@ function SpaDetailContent({ params }: PageProps) {
                 <th className="px-4 py-3.5">Email</th>
                 <th className="px-4 py-3.5">Role</th>
                 <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3.5">{t("platform.activityColumn")}</th>
                 <th className="px-6 py-3.5 text-right">Action</th>
               </tr>
             </thead>
@@ -499,6 +510,12 @@ function SpaDetailContent({ params }: PageProps) {
                       />
                       {u.is_active ? "Active" : "Inactive"}
                     </span>
+                  </td>
+                  <td className="px-4 py-4 whitespace-nowrap">
+                    <UserPresenceBadge
+                      isOnline={u.is_online}
+                      lastSeenAt={u.last_seen_at}
+                    />
                   </td>
                   <td className="px-6 py-4 text-right whitespace-nowrap">
                     <button
@@ -540,6 +557,12 @@ function SpaDetailContent({ params }: PageProps) {
                   />
                   {u.is_active ? "Active" : "Inactive"}
                 </span>
+              </div>
+              <div className="pt-0.5">
+                <UserPresenceBadge
+                  isOnline={u.is_online}
+                  lastSeenAt={u.last_seen_at}
+                />
               </div>
               <div className="flex items-center justify-between pt-1">
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-[#7455A4]">

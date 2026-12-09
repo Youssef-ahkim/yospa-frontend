@@ -484,6 +484,27 @@
   "platform": {
     "title": "Platform Administration",
     "spas": "Spas",
+    "users": "Users",
+    "usersSubtitle": "Monitor live online presence and last seen activity across all spa accounts.",
+    "searchUsers": "Search by name, email, or spa...",
+    "activityColumn": "Activity",
+    "onlineCount": "{{count}} online",
+    "presence": {
+      "online": "Online",
+      "seen": "Seen {{time}}",
+      "never": "Never logged in",
+      "justNow": "just now"
+    },
+    "activityFilters": {
+      "all": "All",
+      "online": "Online",
+      "active_7d": "Active (7d)",
+      "inactive_14d": "Inactive (14d+)",
+      "never": "Never logged in"
+    },
+    "noUsersFound": "No users found",
+    "noUsersMatch": "No accounts match the selected activity filter or search query.",
+    "clearFilters": "Clear filters",
     "tickets": "Global Tickets",
     "quotes": "Quote Requests",
     "audit": "Audit Logs",

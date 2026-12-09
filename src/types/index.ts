@@ -259,8 +259,10 @@ export interface PlatformStats {
     total: number;
     active: number;
     suspended: number;
+    online?: number;
   };
   users: number;
+  online_users?: number;
   clients: number;
   reservations: number;
 }
@@ -271,6 +273,9 @@ export interface PlatformSpa {
   slug: string;
   status: "active" | "suspended";
   owner_emails: string[];
+  last_seen_at?: string | null;
+  is_online?: boolean;
+  online_users_count?: number;
   counts: {
     users: number;
     clients: number;
@@ -282,12 +287,44 @@ export interface PlatformSpa {
   updated_at?: string;
 }
 
+export type PlatformUserActivityFilter =
+  | "all"
+  | "online"
+  | "active_7d"
+  | "inactive_14d"
+  | "never";
+
 export interface PlatformUser {
   id: number;
   name: string;
   email: string;
   role: Role;
   is_active: boolean;
+  spa_id?: number | null;
+  spa?: {
+    id: number;
+    name: string;
+    slug: string;
+    status: "active" | "suspended";
+  } | null;
+  last_seen_at?: string | null;
+  is_online?: boolean;
+  created_at?: string;
+}
+
+export interface PaginatedPlatformUsersResponse {
+  data: PlatformUser[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  counts: {
+    total: number;
+    online: number;
+    active_7d: number;
+    inactive_14d: number;
+    never: number;
+  };
 }
 
 export interface PlatformSpaDetail {
@@ -296,6 +333,9 @@ export interface PlatformSpaDetail {
     name: string;
     slug: string;
     status: "active" | "suspended";
+    last_seen_at?: string | null;
+    is_online?: boolean;
+    online_users_count?: number;
     created_at?: string;
     updated_at?: string;
   };

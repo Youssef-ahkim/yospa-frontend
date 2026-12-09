@@ -18,6 +18,7 @@ import {
   Plus,
 } from "lucide-react";
 import { CreateSpaSlideOver } from "@/components/platform/CreateSpaSlideOver";
+import { UserPresenceBadge } from "@/components/platform/UserPresenceBadge";
 
 type StatusFilter = "all" | "active" | "suspended";
 
@@ -177,7 +178,7 @@ export default function PlatformSpasPage() {
                 <p className="text-2xl font-bold text-[#1A1626]">{stats?.spas.total ?? 0}</p>
               )}
             </div>
-            <div className="mt-2 flex items-center gap-2 text-xs text-[#7A6F86]">
+            <div className="mt-2 flex items-center gap-2 text-xs text-[#7A6F86] flex-wrap">
               <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 {stats?.spas.active ?? 0} {t("common.active")}
@@ -187,6 +188,15 @@ export default function PlatformSpasPage() {
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                 {stats?.spas.suspended ?? 0} {t("platform.status.suspended")}
               </span>
+              {typeof stats?.spas.online === "number" && (
+                <>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {t("platform.onlineCount", { count: stats.spas.online })}
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
@@ -207,7 +217,19 @@ export default function PlatformSpasPage() {
                 <p className="text-2xl font-bold text-[#1A1626]">{stats?.users ?? 0}</p>
               )}
             </div>
-            <p className="mt-2 text-xs text-[#7A6F86]">Across all active & suspended spas</p>
+            <div className="mt-2 flex items-center gap-2 text-xs text-[#7A6F86]">
+              {typeof stats?.online_users === "number" ? (
+                <Link
+                  href="/platform/users?activity=online"
+                  className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold hover:underline"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  {t("platform.onlineCount", { count: stats.online_users })}
+                </Link>
+              ) : (
+                <span>Across all active & suspended spas</span>
+              )}
+            </div>
           </div>
 
           {/* Card 3: Total Clients */}
@@ -375,6 +397,7 @@ export default function PlatformSpasPage() {
                 <tr>
                   <th className="px-6 py-3.5">Spa Name & Slug</th>
                   <th className="px-4 py-3.5">{t("common.status")}</th>
+                  <th className="px-4 py-3.5">{t("platform.activityColumn")}</th>
                   <th className="px-4 py-3.5">Owner(s)</th>
                   <th className="px-4 py-3.5">Counts</th>
                   <th className="px-4 py-3.5">{t("common.date")}</th>
@@ -415,6 +438,22 @@ export default function PlatformSpasPage() {
                           />
                           {isActive ? t("common.active") : t("platform.status.suspended")}
                         </span>
+                      </td>
+
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <div className="flex flex-col items-start gap-1">
+                          <UserPresenceBadge
+                            isOnline={spa.is_online}
+                            lastSeenAt={spa.last_seen_at}
+                          />
+                          {(spa.online_users_count ?? 0) > 0 && (
+                            <span className="text-[10px] font-medium text-emerald-700 pl-1 tabular-nums">
+                              {t("platform.onlineCount", {
+                                count: spa.online_users_count ?? 0,
+                              })}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-4 py-4 max-w-xs">
@@ -493,6 +532,20 @@ export default function PlatformSpasPage() {
                       />
                       {isActive ? t("common.active") : t("platform.status.suspended")}
                     </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <UserPresenceBadge
+                      isOnline={spa.is_online}
+                      lastSeenAt={spa.last_seen_at}
+                    />
+                    {(spa.online_users_count ?? 0) > 0 && (
+                      <span className="text-[11px] font-semibold text-emerald-700 tabular-nums">
+                        {t("platform.onlineCount", {
+                          count: spa.online_users_count ?? 0,
+                        })}
+                      </span>
+                    )}
                   </div>
 
                   <div className="text-xs text-[#7A6F86] break-all">

@@ -12,6 +12,7 @@ import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useLocale } from "@/i18n";
 import {
   Building2,
+  Users,
   ShieldAlert,
   User,
   LogOut,
@@ -21,7 +22,7 @@ import {
 } from "lucide-react";
 
 interface NavItem {
-  id: "spas" | "quotes" | "tickets" | "audit" | "account";
+  id: "spas" | "users" | "quotes" | "tickets" | "audit" | "account";
   nameKey: string;
   href: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
@@ -29,6 +30,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { id: "spas", nameKey: "platform.spas", href: "/platform", icon: Building2 },
+  { id: "users", nameKey: "platform.users", href: "/platform/users", icon: Users },
   { id: "quotes", nameKey: "platform.quotes", href: "/platform/quotes", icon: FileText },
   { id: "tickets", nameKey: "platform.tickets", href: "/platform/tickets", icon: LifeBuoy },
   { id: "audit", nameKey: "platform.audit", href: "/platform/audit", icon: ShieldAlert },

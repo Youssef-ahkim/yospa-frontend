@@ -484,6 +484,27 @@
   "platform": {
     "title": "Administration Plateforme",
     "spas": "Établissements",
+    "users": "Utilisateurs",
+    "usersSubtitle": "Surveillez la présence en ligne et la dernière activité de tous les comptes clients.",
+    "searchUsers": "Rechercher par nom, e-mail ou établissement...",
+    "activityColumn": "Activité",
+    "onlineCount": "{{count}} en ligne",
+    "presence": {
+      "online": "En ligne",
+      "seen": "Vu {{time}}",
+      "never": "Jamais connecté",
+      "justNow": "à l'instant"
+    },
+    "activityFilters": {
+      "all": "Tous",
+      "online": "En ligne",
+      "active_7d": "Actifs (7j)",
+      "inactive_14d": "Inactifs (+14j)",
+      "never": "Jamais connectés"
+    },
+    "noUsersFound": "Aucun utilisateur trouvé",
+    "noUsersMatch": "Aucun compte ne correspond à ce filtre d'activité ou à votre recherche.",
+    "clearFilters": "Réinitialiser les filtres",
     "tickets": "Tickets Globaux",
     "quotes": "Demandes de devis",
     "audit": "Journaux d'Audit",
