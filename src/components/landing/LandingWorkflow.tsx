@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarCheck2, SlidersHorizontal, TrendingUp } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, CalendarCheck2, SlidersHorizontal, TrendingUp } from "lucide-react";
 import { useLocale } from "@/i18n";
 
 export function LandingWorkflow() {
@@ -68,6 +69,40 @@ export function LandingWorkflow() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Spa Ambiance Editorial Feature */}
+        <div className="rounded-3xl bg-[#FAF8FC] border border-[#EAE4F2] shadow-md shadow-[#33283D]/5 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 space-y-5 order-2 lg:order-1">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-white text-[#7455A4] border border-[#EAE4F2] text-xs font-bold uppercase tracking-wider">
+              {t("landing.workflowAmbianceEyebrow")}
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-[#33283D] tracking-tight leading-tight">
+              {t("landing.workflowAmbianceTitle")}
+            </h3>
+            <p className="text-sm sm:text-base text-[#5A4D66] leading-relaxed">
+              {t("landing.workflowAmbianceDesc")}
+            </p>
+            <div className="pt-1">
+              <a
+                href="#pricing"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] shadow-sm transition-all min-h-[44px]"
+              >
+                <span>{t("landing.workflowAmbianceCta")}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 relative aspect-[16/10] w-full overflow-hidden bg-[#F0EAF7]/40 ring-1 ring-black/5 order-1 lg:order-2">
+            <Image
+              src="/images/landing/spa-ambiance.jpg"
+              alt={t("landing.workflowAmbianceAlt")}
+              fill
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover"
+            />
+          </div>
         </div>
       </div>
     </section>
