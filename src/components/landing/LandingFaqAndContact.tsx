@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, ChevronDown, Mail, MessageCircle, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, Mail, MessageCircle, Send } from "lucide-react";
+import { apiFetch, ApiError } from "@/lib/api";
+import { Spinner } from "@/components/ui/Spinner";
 import { useLocale } from "@/i18n";
 
 export function LandingFaqAndContact() {
@@ -10,8 +12,13 @@ export function LandingFaqAndContact() {
 
   const [fullName, setFullName] = useState("");
   const [spaName, setSpaName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const faqItems = [
     { q: t("landing.faq1Q"), a: t("landing.faq1A") },
@@ -22,16 +29,53 @@ export function LandingFaqAndContact() {
     { q: t("landing.faq6Q"), a: t("landing.faq6A") },
   ];
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!fullName.trim() || !spaName.trim() || !phone.trim()) return;
-    setSubmitted(true);
+    if (!fullName.trim() || !spaName.trim() || !email.trim() || !phone.trim()) return;
+
+    setSubmitting(true);
+    setError(null);
+    setFieldErrors({});
+
+    try {
+      await apiFetch("/quote-requests", {
+        method: "POST",
+        skipUnauthorizedHandler: true,
+        body: JSON.stringify({
+          full_name: fullName.trim(),
+          spa_name: spaName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          plan_interest: "classic",
+          website,
+        }),
+      });
+      setSubmitted(true);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        if (err.status === 422 && err.errors) {
+          setFieldErrors(err.errors);
+        } else if (err.status === 429) {
+          setError(t("quotes.rateLimitError"));
+        } else {
+          setError(err.message || t("quotes.genericError"));
+        }
+      } else {
+        setError(t("quotes.genericError"));
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setFullName("");
     setSpaName("");
+    setEmail("");
     setPhone("");
+    setWebsite("");
+    setError(null);
+    setFieldErrors({});
     setSubmitted(false);
   };
 
@@ -168,6 +212,27 @@ export function LandingFaqAndContact() {
                     {t("landing.contactFormTitle")}
                   </h3>
 
+                  {error && (
+                    <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                      <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                      <span>{error}</span>
+                    </div>
+                  )}
+
+                  {/* Honeypot field */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="demo-website">Website</label>
+                    <input
+                      id="demo-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label htmlFor="demo-name" className="block text-xs font-semibold text-[#33283D]">
@@ -177,11 +242,16 @@ export function LandingFaqAndContact() {
                         id="demo-name"
                         type="text"
                         required
+                        maxLength={120}
+                        disabled={submitting}
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder={t("landing.contactNamePlaceholder")}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm text-[#33283D] placeholder-[#9B8FA8] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
                       />
+                      {fieldErrors.full_name?.[0] && (
+                        <p className="text-xs text-rose-600">{fieldErrors.full_name[0]}</p>
+                      )}
                     </div>
 
                     <div className="space-y-1.5">
@@ -192,35 +262,69 @@ export function LandingFaqAndContact() {
                         id="demo-spa"
                         type="text"
                         required
+                        maxLength={150}
+                        disabled={submitting}
                         value={spaName}
                         onChange={(e) => setSpaName(e.target.value)}
                         placeholder={t("landing.contactSpaPlaceholder")}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm text-[#33283D] placeholder-[#9B8FA8] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
                       />
+                      {fieldErrors.spa_name?.[0] && (
+                        <p className="text-xs text-rose-600">{fieldErrors.spa_name[0]}</p>
+                      )}
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="demo-phone" className="block text-xs font-semibold text-[#33283D]">
-                      {t("landing.contactPhoneInputLabel")} *
-                    </label>
-                    <input
-                      id="demo-phone"
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder={t("landing.contactPhoneInputPlaceholder")}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm text-[#33283D] placeholder-[#9B8FA8] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="demo-email" className="block text-xs font-semibold text-[#33283D]">
+                        {t("quotes.email")} *
+                      </label>
+                      <input
+                        id="demo-email"
+                        type="email"
+                        required
+                        maxLength={150}
+                        disabled={submitting}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder={t("quotes.emailPlaceholder")}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm text-[#33283D] placeholder-[#9B8FA8] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
+                      />
+                      {fieldErrors.email?.[0] && (
+                        <p className="text-xs text-rose-600">{fieldErrors.email[0]}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="demo-phone" className="block text-xs font-semibold text-[#33283D]">
+                        {t("landing.contactPhoneInputLabel")} *
+                      </label>
+                      <input
+                        id="demo-phone"
+                        type="tel"
+                        required
+                        minLength={8}
+                        maxLength={25}
+                        disabled={submitting}
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder={t("landing.contactPhoneInputPlaceholder")}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm text-[#33283D] placeholder-[#9B8FA8] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
+                      />
+                      {fieldErrors.phone?.[0] && (
+                        <p className="text-xs text-rose-600">{fieldErrors.phone[0]}</p>
+                      )}
+                    </div>
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] shadow-lg shadow-[#7455A4]/25 transition-all cursor-pointer"
+                    disabled={submitting}
+                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#7455A4] hover:bg-[#5E4387] shadow-lg shadow-[#7455A4]/25 transition-all cursor-pointer disabled:opacity-60"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>{t("landing.contactSubmit")}</span>
+                    {submitting ? <Spinner className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+                    <span>{submitting ? t("quotes.submitting") : t("landing.contactSubmit")}</span>
                   </button>
                 </form>
               )}
