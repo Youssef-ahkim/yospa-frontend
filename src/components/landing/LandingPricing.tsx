@@ -1,12 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { QuotePlanInterest } from "@/types";
+import { QuoteRequestModal } from "@/components/landing/QuoteRequestModal";
 import { useLocale } from "@/i18n";
 
 export function LandingPricing() {
   const { t } = useLocale();
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<QuotePlanInterest>("enterprise");
 
-  const tiers = [
+  const tiers: {
+    id: QuotePlanInterest;
+    name: string;
+    price: string;
+    isCustom: boolean;
+    popular: boolean;
+    desc: string;
+    cta: string;
+    features: string[];
+  }[] = [
     {
       id: "classic",
       name: t("landing.pricingTier1Name"),
@@ -58,11 +72,9 @@ export function LandingPricing() {
     },
   ];
 
-  const handlePlanClick = () => {
-    const el = document.getElementById("contact") || document.getElementById("demo");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+  const handlePlanClick = (planId: QuotePlanInterest) => {
+    setSelectedPlan(planId);
+    setQuoteModalOpen(true);
   };
 
   return (
@@ -139,7 +151,7 @@ export function LandingPricing() {
               <div className="pt-8">
                 <button
                   type="button"
-                  onClick={handlePlanClick}
+                  onClick={() => handlePlanClick(tier.id)}
                   className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                     tier.popular
                       ? "bg-[#7455A4] hover:bg-[#5E4387] text-white shadow-lg shadow-[#7455A4]/25"
@@ -154,6 +166,15 @@ export function LandingPricing() {
           ))}
         </div>
       </div>
+
+      {quoteModalOpen && (
+        <QuoteRequestModal
+          key={selectedPlan}
+          open={quoteModalOpen}
+          onClose={() => setQuoteModalOpen(false)}
+          initialPlan={selectedPlan}
+        />
+      )}
     </section>
   );
 }

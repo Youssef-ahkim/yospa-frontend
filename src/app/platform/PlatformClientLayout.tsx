@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
-import { getSafeRedirectPath } from "@/lib/api";
+import { apiFetch, getSafeRedirectPath } from "@/lib/api";
+import { PaginatedQuoteRequestsResponse } from "@/types";
 import { Spinner } from "@/components/ui/Spinner";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useLocale } from "@/i18n";
@@ -16,10 +17,11 @@ import {
   LogOut,
   Shield,
   LifeBuoy,
+  FileText,
 } from "lucide-react";
 
 interface NavItem {
-  id: "spas" | "tickets" | "audit" | "account";
+  id: "spas" | "quotes" | "tickets" | "audit" | "account";
   nameKey: string;
   href: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
@@ -27,12 +29,13 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { id: "spas", nameKey: "platform.spas", href: "/platform", icon: Building2 },
+  { id: "quotes", nameKey: "platform.quotes", href: "/platform/quotes", icon: FileText },
   { id: "tickets", nameKey: "platform.tickets", href: "/platform/tickets", icon: LifeBuoy },
   { id: "audit", nameKey: "platform.audit", href: "/platform/audit", icon: ShieldAlert },
   { id: "account", nameKey: "platform.account", href: "/platform/account", icon: User },
 ];
 
-function DesktopNavLinks() {
+function DesktopNavLinks({ newQuotesCount }: { newQuotesCount: number }) {
   const pathname = usePathname();
   const { t } = useLocale();
 
@@ -60,9 +63,15 @@ function DesktopNavLinks() {
                 isActive ? "text-[#7455A4]" : "text-[#9275BC]"
               }`}
             />
-            <span className="flex-1">{t(item.nameKey)}</span>
-            {isActive && (
-              <span className="w-1.5 h-1.5 rounded-full bg-[#7455A4] flex-shrink-0" />
+            <span className="flex-1 truncate">{t(item.nameKey)}</span>
+            {item.id === "quotes" && newQuotesCount > 0 ? (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#7455A4] text-white tabular-nums">
+                {newQuotesCount}
+              </span>
+            ) : (
+              isActive && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7455A4] flex-shrink-0" />
+              )
             )}
           </Link>
         );
@@ -71,14 +80,14 @@ function DesktopNavLinks() {
   );
 }
 
-function MobileNavLinks() {
+function MobileNavLinks({ newQuotesCount }: { newQuotesCount: number }) {
   const pathname = usePathname();
   const { t } = useLocale();
 
   return (
     <nav
       aria-label="Platform mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-[#EAE4F2] flex items-center justify-around px-2 shadow-lg"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-[#EAE4F2] flex items-center justify-around px-1 shadow-lg"
     >
       {navItems.map((item) => {
         const isActive =
@@ -90,18 +99,23 @@ function MobileNavLinks() {
           <Link
             key={item.id}
             href={item.href}
-            className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[10px] font-semibold transition-colors min-h-[44px] ${
+            className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-xl text-[10px] font-semibold transition-colors min-h-[44px] ${
               isActive ? "text-[#7455A4]" : "text-[#7A6F86] hover:text-[#33283D]"
             }`}
           >
             <div
-              className={`w-7 h-7 flex items-center justify-center rounded-lg transition-colors ${
+              className={`relative w-7 h-7 flex items-center justify-center rounded-lg transition-colors ${
                 isActive ? "bg-[#F0EAF7]" : ""
               }`}
             >
               <Icon size={18} />
+              {item.id === "quotes" && newQuotesCount > 0 && (
+                <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#7455A4] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
+                  {newQuotesCount > 9 ? "9+" : newQuotesCount}
+                </span>
+              )}
             </div>
-            <span>{t(item.nameKey)}</span>
+            <span className="truncate max-w-full text-center">{t(item.nameKey)}</span>
           </Link>
         );
       })}
@@ -117,6 +131,25 @@ export default function PlatformClientLayout({
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const { t } = useLocale();
+  const [newQuotesCount, setNewQuotesCount] = useState(0);
+
+  useEffect(() => {
+    if (!isLoading && user?.role === "superuser") {
+      let active = true;
+      apiFetch<PaginatedQuoteRequestsResponse>("/platform/quote-requests?per_page=1")
+        .then((res) => {
+          if (active && res.counts) {
+            setNewQuotesCount(res.counts.new ?? 0);
+          }
+        })
+        .catch(() => {
+          // Badge is non-critical; ignore transient errors
+        });
+      return () => {
+        active = false;
+      };
+    }
+  }, [isLoading, user]);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -205,7 +238,7 @@ export default function PlatformClientLayout({
           </div>
 
           <Suspense fallback={null}>
-            <DesktopNavLinks />
+            <DesktopNavLinks newQuotesCount={newQuotesCount} />
           </Suspense>
 
           {/* User profile footer with Language Switcher */}
@@ -275,7 +308,7 @@ export default function PlatformClientLayout({
 
       {/* ── Mobile Bottom Navigation Bar ── */}
       <Suspense fallback={null}>
-        <MobileNavLinks />
+        <MobileNavLinks newQuotesCount={newQuotesCount} />
       </Suspense>
     </div>
   );

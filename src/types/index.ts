@@ -420,3 +420,74 @@ export const TICKET_CATEGORIES: Record<TicketCategory, string> = {
   feature: "Feature Request",
   other: "Other",
 };
+
+export type QuoteRequestStatus =
+  | "new"
+  | "contacted"
+  | "qualified"
+  | "converted"
+  | "rejected";
+
+export type QuotePlanInterest = "classic" | "premium" | "enterprise";
+
+export interface QuoteRequest {
+  id: number;
+  full_name: string;
+  spa_name: string;
+  email: string;
+  phone: string;
+  city: string | null;
+  branches_count: number;
+  team_size: string | null;
+  plan_interest: QuotePlanInterest;
+  message: string | null;
+  status: QuoteRequestStatus;
+  admin_notes: string | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  contacted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type QuoteRequestCounts = Record<QuoteRequestStatus, number>;
+
+export interface PaginatedQuoteRequestsResponse {
+  data: QuoteRequest[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  counts: QuoteRequestCounts;
+}
+
+export const QUOTE_STATUSES: Record<
+  QuoteRequestStatus,
+  { label: string; badgeClass: string; dotClass: string }
+> = {
+  new: {
+    label: "New",
+    badgeClass: "bg-violet-50 text-violet-700 border-violet-200",
+    dotClass: "bg-violet-500",
+  },
+  contacted: {
+    label: "Contacted",
+    badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
+    dotClass: "bg-sky-500",
+  },
+  qualified: {
+    label: "Qualified",
+    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+    dotClass: "bg-amber-500",
+  },
+  converted: {
+    label: "Converted",
+    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    dotClass: "bg-emerald-500",
+  },
+  rejected: {
+    label: "Rejected",
+    badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
+    dotClass: "bg-rose-500",
+  },
+};
