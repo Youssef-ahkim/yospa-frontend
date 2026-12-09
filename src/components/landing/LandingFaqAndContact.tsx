@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertCircle, CheckCircle2, ChevronDown, Info, Mail, MessageCircle, Send } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { QuotePlanInterest } from "@/types";
+import { BillingCycle } from "@/components/landing/QuoteRequestModal";
 import { Spinner } from "@/components/ui/Spinner";
 import { useLocale } from "@/i18n";
 
@@ -17,6 +18,7 @@ export function LandingFaqAndContact() {
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [planInterest, setPlanInterest] = useState<QuotePlanInterest>("premium");
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [website, setWebsite] = useState(""); // honeypot
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -42,6 +44,13 @@ export function LandingFaqAndContact() {
     setAlreadyRequested(false);
     setFieldErrors({});
 
+    const billingMessage =
+      planInterest !== "enterprise"
+        ? `[${t("quotes.billingCycle")}: ${
+            billingCycle === "annual" ? t("landing.pricingAnnual") : t("landing.pricingMonthly")
+          }]`
+        : null;
+
     try {
       await apiFetch("/quote-requests", {
         method: "POST",
@@ -53,6 +62,7 @@ export function LandingFaqAndContact() {
           phone: phone.trim(),
           city: city.trim() || null,
           plan_interest: planInterest,
+          message: billingMessage,
           website,
         }),
       });
@@ -354,9 +364,45 @@ export function LandingFaqAndContact() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label htmlFor="demo-plan" className="block text-xs font-semibold text-[#33283D]">
-                        {t("quotes.planInterest")}
-                      </label>
+                      <div className="flex items-center justify-between gap-2">
+                        <label htmlFor="demo-plan" className="block text-xs font-semibold text-[#33283D]">
+                          {t("quotes.planInterest")}
+                        </label>
+                        {planInterest !== "enterprise" && (
+                          <div
+                            role="group"
+                            aria-label={t("quotes.billingCycle")}
+                            className="inline-flex items-center rounded-lg border border-[#EAE4F2] bg-[#FAF8FC] p-0.5 text-[11px] font-semibold"
+                          >
+                            <button
+                              type="button"
+                              aria-pressed={billingCycle === "monthly"}
+                              onClick={() => setBillingCycle("monthly")}
+                              disabled={submitting}
+                              className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                                billingCycle === "monthly"
+                                  ? "bg-[#7455A4] text-white"
+                                  : "text-[#5A4D66] hover:text-[#33283D]"
+                              }`}
+                            >
+                              {t("landing.pricingMonthly")}
+                            </button>
+                            <button
+                              type="button"
+                              aria-pressed={billingCycle === "annual"}
+                              onClick={() => setBillingCycle("annual")}
+                              disabled={submitting}
+                              className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                                billingCycle === "annual"
+                                  ? "bg-[#7455A4] text-white"
+                                  : "text-[#5A4D66] hover:text-[#33283D]"
+                              }`}
+                            >
+                              {t("landing.pricingAnnual")}
+                            </button>
+                          </div>
+                        )}
+                      </div>
                       <select
                         id="demo-plan"
                         disabled={submitting}
@@ -364,8 +410,16 @@ export function LandingFaqAndContact() {
                         onChange={(e) => setPlanInterest(e.target.value as QuotePlanInterest)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm font-medium text-[#33283D] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
                       >
-                        <option value="classic">{t("quotes.plans.classic")}</option>
-                        <option value="premium">{t("quotes.plans.premium")}</option>
+                        <option value="classic">
+                          {billingCycle === "annual"
+                            ? t("quotes.plansAnnual.classic")
+                            : t("quotes.plans.classic")}
+                        </option>
+                        <option value="premium">
+                          {billingCycle === "annual"
+                            ? t("quotes.plansAnnual.premium")
+                            : t("quotes.plans.premium")}
+                        </option>
                         <option value="enterprise">{t("quotes.plans.enterprise")}</option>
                       </select>
                     </div>

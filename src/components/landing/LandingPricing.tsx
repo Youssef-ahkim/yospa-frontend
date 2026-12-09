@@ -3,13 +3,16 @@
 import { useState } from "react";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { QuotePlanInterest } from "@/types";
-import { QuoteRequestModal } from "@/components/landing/QuoteRequestModal";
+import { BillingCycle, QuoteRequestModal } from "@/components/landing/QuoteRequestModal";
 import { useLocale } from "@/i18n";
 
 export function LandingPricing() {
   const { t } = useLocale();
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<QuotePlanInterest>("enterprise");
+
+  const isAnnual = billingCycle === "annual";
 
   const tiers: {
     id: QuotePlanInterest;
@@ -24,7 +27,7 @@ export function LandingPricing() {
     {
       id: "classic",
       name: t("landing.pricingTier1Name"),
-      price: t("landing.pricingTier1Price"),
+      price: isAnnual ? t("landing.pricingTier1AnnualPrice") : t("landing.pricingTier1Price"),
       isCustom: false,
       popular: true,
       desc: t("landing.pricingTier1Desc"),
@@ -40,7 +43,7 @@ export function LandingPricing() {
     {
       id: "premium",
       name: t("landing.pricingTier2Name"),
-      price: t("landing.pricingTier2Price"),
+      price: isAnnual ? t("landing.pricingTier2AnnualPrice") : t("landing.pricingTier2Price"),
       isCustom: false,
       popular: false,
       desc: t("landing.pricingTier2Desc"),
@@ -52,6 +55,8 @@ export function LandingPricing() {
         t("landing.pricingTier2F4"),
         t("landing.pricingTier2F5"),
         t("landing.pricingTier2F6"),
+        t("landing.pricingTier2F7"),
+        t("landing.pricingTier2F8"),
       ],
     },
     {
@@ -68,6 +73,11 @@ export function LandingPricing() {
         t("landing.pricingTier3F3"),
         t("landing.pricingTier3F4"),
         t("landing.pricingTier3F5"),
+        t("landing.pricingTier3F6"),
+        t("landing.pricingTier3F7"),
+        t("landing.pricingTier3F8"),
+        t("landing.pricingTier3F9"),
+        t("landing.pricingTier3F10"),
       ],
     },
   ];
@@ -79,8 +89,8 @@ export function LandingPricing() {
 
   return (
     <section id="pricing" className="py-20 lg:py-28 bg-[#FAF8FC]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="text-center max-w-2xl mx-auto space-y-4">
           <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F0EAF7] text-[#7455A4] text-xs font-bold uppercase tracking-wider">
             {t("landing.pricingEyebrow")}
           </span>
@@ -90,6 +100,49 @@ export function LandingPricing() {
           <p className="text-base text-[#5A4D66] leading-relaxed">
             {t("landing.pricingSubtitle")}
           </p>
+
+          {/* Accessible Monthly / Annual Billing Toggle */}
+          <div className="pt-2 flex justify-center">
+            <div
+              role="group"
+              aria-label={t("quotes.billingCycle")}
+              className="inline-flex items-center p-1.5 rounded-2xl bg-white border border-[#EAE4F2] shadow-xs"
+            >
+              <button
+                type="button"
+                aria-pressed={!isAnnual}
+                onClick={() => setBillingCycle("monthly")}
+                className={`px-4 sm:px-5 py-2 min-h-[40px] rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                  !isAnnual
+                    ? "bg-[#7455A4] text-white shadow-sm"
+                    : "text-[#5A4D66] hover:text-[#33283D]"
+                }`}
+              >
+                {t("landing.pricingMonthly")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={isAnnual}
+                onClick={() => setBillingCycle("annual")}
+                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 min-h-[40px] rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                  isAnnual
+                    ? "bg-[#7455A4] text-white shadow-sm"
+                    : "text-[#5A4D66] hover:text-[#33283D]"
+                }`}
+              >
+                <span>{t("landing.pricingAnnual")}</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${
+                    isAnnual
+                      ? "bg-white/20 text-[#F5D796]"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                  }`}
+                >
+                  {t("landing.pricingAnnualSavingsBadge")}
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
@@ -125,7 +178,7 @@ export function LandingPricing() {
                   </span>
                   {!tier.isCustom && (
                     <span className="text-sm font-semibold text-[#7A6F86]">
-                      {t("landing.pricingPerMonth")}
+                      {isAnnual ? t("landing.pricingPerYear") : t("landing.pricingPerMonth")}
                     </span>
                   )}
                 </div>
@@ -169,10 +222,11 @@ export function LandingPricing() {
 
       {quoteModalOpen && (
         <QuoteRequestModal
-          key={selectedPlan}
+          key={`${selectedPlan}-${billingCycle}`}
           open={quoteModalOpen}
           onClose={() => setQuoteModalOpen(false)}
           initialPlan={selectedPlan}
+          initialBillingCycle={billingCycle}
         />
       )}
     </section>

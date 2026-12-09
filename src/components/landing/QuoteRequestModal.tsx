@@ -7,16 +7,20 @@ import { QuotePlanInterest } from "@/types";
 import { Spinner } from "@/components/ui/Spinner";
 import { useLocale } from "@/i18n";
 
+export type BillingCycle = "monthly" | "annual";
+
 interface QuoteRequestModalProps {
   open: boolean;
   onClose: () => void;
   initialPlan?: QuotePlanInterest;
+  initialBillingCycle?: BillingCycle;
 }
 
 export function QuoteRequestModal({
   open,
   onClose,
   initialPlan = "enterprise",
+  initialBillingCycle = "monthly",
 }: QuoteRequestModalProps) {
   const { t } = useLocale();
 
@@ -28,6 +32,7 @@ export function QuoteRequestModal({
   const [branchesCount, setBranchesCount] = useState("1");
   const [teamSize, setTeamSize] = useState("");
   const [planInterest, setPlanInterest] = useState<QuotePlanInterest>(initialPlan);
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>(initialBillingCycle);
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
 
@@ -69,6 +74,17 @@ export function QuoteRequestModal({
     setFieldErrors({});
 
     const parsedBranches = Math.max(1, Math.min(500, parseInt(branchesCount, 10) || 1));
+    const trimmedMessage = message.trim();
+    const billingTag =
+      planInterest !== "enterprise"
+        ? `[${t("quotes.billingCycle")}: ${
+            billingCycle === "annual" ? t("landing.pricingAnnual") : t("landing.pricingMonthly")
+          }]`
+        : "";
+    const finalMessage =
+      billingTag && trimmedMessage
+        ? `${billingTag} ${trimmedMessage}`
+        : billingTag || trimmedMessage || null;
 
     try {
       await apiFetch("/quote-requests", {
@@ -83,7 +99,7 @@ export function QuoteRequestModal({
           branches_count: parsedBranches,
           team_size: teamSize || null,
           plan_interest: planInterest,
-          message: message.trim() || null,
+          message: finalMessage,
           website,
         }),
       });
@@ -349,21 +365,71 @@ export function QuoteRequestModal({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="quote-plan" className="block text-xs font-semibold text-[#33283D]">
-                  {t("quotes.planInterest")}
-                </label>
-                <select
-                  id="quote-plan"
-                  value={planInterest}
-                  onChange={(e) => setPlanInterest(e.target.value as QuotePlanInterest)}
-                  disabled={submitting}
-                  className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm font-medium text-[#33283D] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
-                >
-                  <option value="enterprise">{t("quotes.plans.enterprise")}</option>
-                  <option value="premium">{t("quotes.plans.premium")}</option>
-                  <option value="classic">{t("quotes.plans.classic")}</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div className={`${planInterest === "enterprise" ? "sm:col-span-12" : "sm:col-span-7"} space-y-1.5`}>
+                  <label htmlFor="quote-plan" className="block text-xs font-semibold text-[#33283D]">
+                    {t("quotes.planInterest")}
+                  </label>
+                  <select
+                    id="quote-plan"
+                    value={planInterest}
+                    onChange={(e) => setPlanInterest(e.target.value as QuotePlanInterest)}
+                    disabled={submitting}
+                    className="w-full px-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm font-medium text-[#33283D] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
+                  >
+                    <option value="enterprise">{t("quotes.plans.enterprise")}</option>
+                    <option value="premium">
+                      {billingCycle === "annual"
+                        ? t("quotes.plansAnnual.premium")
+                        : t("quotes.plans.premium")}
+                    </option>
+                    <option value="classic">
+                      {billingCycle === "annual"
+                        ? t("quotes.plansAnnual.classic")
+                        : t("quotes.plans.classic")}
+                    </option>
+                  </select>
+                </div>
+
+                {planInterest !== "enterprise" && (
+                  <div className="sm:col-span-5 space-y-1.5">
+                    <span className="block text-xs font-semibold text-[#33283D]">
+                      {t("quotes.billingCycle")}
+                    </span>
+                    <div
+                      role="group"
+                      aria-label={t("quotes.billingCycle")}
+                      className="grid grid-cols-2 p-1 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] min-h-[42px]"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={billingCycle === "monthly"}
+                        onClick={() => setBillingCycle("monthly")}
+                        disabled={submitting}
+                        className={`rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                          billingCycle === "monthly"
+                            ? "bg-[#7455A4] text-white shadow-xs"
+                            : "text-[#5A4D66] hover:text-[#33283D]"
+                        }`}
+                      >
+                        {t("landing.pricingMonthly")}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={billingCycle === "annual"}
+                        onClick={() => setBillingCycle("annual")}
+                        disabled={submitting}
+                        className={`rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                          billingCycle === "annual"
+                            ? "bg-[#7455A4] text-white shadow-xs"
+                            : "text-[#5A4D66] hover:text-[#33283D]"
+                        }`}
+                      >
+                        {t("landing.pricingAnnual")}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-1.5">
