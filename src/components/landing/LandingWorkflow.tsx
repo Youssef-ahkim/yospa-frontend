@@ -96,7 +96,7 @@ export function LandingWorkflow() {
 
           <div className="lg:col-span-7 relative aspect-[16/10] w-full overflow-hidden bg-[#F0EAF7]/40 ring-1 ring-black/5 order-1 lg:order-2">
             <Image
-              src="/images/landing/spa-ambiance.jpg"
+              src="/images/landing/spa_ambiance.jpg"
               alt={t("landing.workflowAmbianceAlt")}
               fill
               sizes="(max-width: 1024px) 100vw, 58vw"

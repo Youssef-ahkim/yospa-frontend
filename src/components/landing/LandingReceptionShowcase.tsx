@@ -20,7 +20,7 @@ export function LandingReceptionShowcase() {
           {/* Photography Column */}
           <div className="lg:col-span-7 relative aspect-[16/10] w-full overflow-hidden bg-[#F0EAF7]/40 ring-1 ring-black/5">
             <Image
-              src="/images/landing/spa-tablet-app.jpg"
+              src="/images/landing/spa_tablet_app.jpg"
               alt={t("landing.showcaseTabletAlt")}
               fill
               sizes="(max-width: 1024px) 100vw, 58vw"
