@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, ChevronDown, Mail, MessageCircle, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, Info, Mail, MessageCircle, Send } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { QuotePlanInterest } from "@/types";
 import { Spinner } from "@/components/ui/Spinner";
 import { useLocale } from "@/i18n";
 
@@ -14,9 +15,12 @@ export function LandingFaqAndContact() {
   const [spaName, setSpaName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [planInterest, setPlanInterest] = useState<QuotePlanInterest>("premium");
   const [website, setWebsite] = useState(""); // honeypot
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [alreadyRequested, setAlreadyRequested] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
@@ -35,6 +39,7 @@ export function LandingFaqAndContact() {
 
     setSubmitting(true);
     setError(null);
+    setAlreadyRequested(false);
     setFieldErrors({});
 
     try {
@@ -46,14 +51,17 @@ export function LandingFaqAndContact() {
           spa_name: spaName.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          plan_interest: "classic",
+          city: city.trim() || null,
+          plan_interest: planInterest,
           website,
         }),
       });
       setSubmitted(true);
     } catch (err: unknown) {
       if (err instanceof ApiError) {
-        if (err.status === 422 && err.errors) {
+        if (err.status === 409) {
+          setAlreadyRequested(true);
+        } else if (err.status === 422 && err.errors) {
           setFieldErrors(err.errors);
         } else if (err.status === 429) {
           setError(t("quotes.rateLimitError"));
@@ -73,8 +81,11 @@ export function LandingFaqAndContact() {
     setSpaName("");
     setEmail("");
     setPhone("");
+    setCity("");
+    setPlanInterest("premium");
     setWebsite("");
     setError(null);
+    setAlreadyRequested(false);
     setFieldErrors({});
     setSubmitted(false);
   };
@@ -212,6 +223,13 @@ export function LandingFaqAndContact() {
                     {t("landing.contactFormTitle")}
                   </h3>
 
+                  {alreadyRequested && (
+                    <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium leading-relaxed">
+                      <Info className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
+                      <span>{t("quotes.alreadyRequested")}</span>
+                    </div>
+                  )}
+
                   {error && (
                     <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
                       <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
@@ -315,6 +333,41 @@ export function LandingFaqAndContact() {
                       {fieldErrors.phone?.[0] && (
                         <p className="text-xs text-rose-600">{fieldErrors.phone[0]}</p>
                       )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="demo-city" className="block text-xs font-semibold text-[#33283D]">
+                        {t("quotes.city")}
+                      </label>
+                      <input
+                        id="demo-city"
+                        type="text"
+                        maxLength={100}
+                        disabled={submitting}
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder={t("quotes.cityPlaceholder")}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm text-[#33283D] placeholder-[#9B8FA8] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="demo-plan" className="block text-xs font-semibold text-[#33283D]">
+                        {t("quotes.planInterest")}
+                      </label>
+                      <select
+                        id="demo-plan"
+                        disabled={submitting}
+                        value={planInterest}
+                        onChange={(e) => setPlanInterest(e.target.value as QuotePlanInterest)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4F2] bg-[#FAF8FC] text-sm font-medium text-[#33283D] focus:bg-white focus:border-[#7455A4] focus:outline-none transition-colors"
+                      >
+                        <option value="classic">{t("quotes.plans.classic")}</option>
+                        <option value="premium">{t("quotes.plans.premium")}</option>
+                        <option value="enterprise">{t("quotes.plans.enterprise")}</option>
+                      </select>
                     </div>
                   </div>
 

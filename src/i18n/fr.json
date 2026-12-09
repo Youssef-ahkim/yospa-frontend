@@ -746,9 +746,9 @@
     "teamSize15Plus": "15+ praticiennes",
     "planInterest": "Offre souhaitée",
     "plans": {
-      "classic": "Classic (199 DH / mois)",
-      "premium": "Premium (399 DH / mois)",
-      "enterprise": "Enterprise (Sur devis)"
+      "classic": "Classic — 199 DH / mois",
+      "premium": "Premium — 399 DH / mois",
+      "enterprise": "Enterprise — Sur devis"
     },
     "message": "Besoins spécifiques",
     "messagePlaceholder": "Parlez-nous de vos établissements, équipes, migration souhaitée ou besoins particuliers...",
@@ -756,6 +756,7 @@
     "submitting": "Envoi en cours...",
     "successTitle": "Demande de devis envoyée !",
     "successDesc": "Merci {{name}}. Notre équipe a bien reçu votre demande pour {{spa}} et vous recontactera très rapidement.",
+    "alreadyRequested": "Votre demande a déjà été enregistrée avec cet e-mail ou ce numéro de téléphone. Notre équipe vous contactera très prochainement !",
     "rateLimitError": "Vous avez déjà envoyé plusieurs demandes récemment. Merci de patienter quelques minutes avant de réessayer.",
     "genericError": "Impossible d'envoyer votre demande pour le moment. Veuillez réessayer.",
     "pageTitle": "Demandes de devis",

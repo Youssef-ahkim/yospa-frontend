@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, CheckCircle2, AlertCircle, Send, Sparkles } from "lucide-react";
+import { X, CheckCircle2, AlertCircle, Info, Send, Sparkles } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { QuotePlanInterest } from "@/types";
 import { Spinner } from "@/components/ui/Spinner";
@@ -33,6 +33,7 @@ export function QuoteRequestModal({
 
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [alreadyRequested, setAlreadyRequested] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
@@ -64,6 +65,7 @@ export function QuoteRequestModal({
     e.preventDefault();
     setSubmitting(true);
     setGlobalError(null);
+    setAlreadyRequested(false);
     setFieldErrors({});
 
     const parsedBranches = Math.max(1, Math.min(500, parseInt(branchesCount, 10) || 1));
@@ -88,7 +90,9 @@ export function QuoteRequestModal({
       setSubmitted(true);
     } catch (err: unknown) {
       if (err instanceof ApiError) {
-        if (err.status === 422 && err.errors) {
+        if (err.status === 409) {
+          setAlreadyRequested(true);
+        } else if (err.status === 422 && err.errors) {
           setFieldErrors(err.errors);
         } else if (err.status === 429) {
           setGlobalError(t("quotes.rateLimitError"));
@@ -177,6 +181,13 @@ export function QuoteRequestModal({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {alreadyRequested && (
+                <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium leading-relaxed">
+                  <Info className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
+                  <span>{t("quotes.alreadyRequested")}</span>
+                </div>
+              )}
+
               {globalError && (
                 <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
                   <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />

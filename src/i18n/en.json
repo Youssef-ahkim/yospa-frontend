@@ -746,9 +746,9 @@
     "teamSize15Plus": "15+ practitioners",
     "planInterest": "Plan of interest",
     "plans": {
-      "classic": "Classic (199 MAD / month)",
-      "premium": "Premium (399 MAD / month)",
-      "enterprise": "Enterprise (Custom Quote)"
+      "classic": "Classic — 199 MAD / month",
+      "premium": "Premium — 399 MAD / month",
+      "enterprise": "Enterprise — Custom Quote"
     },
     "message": "Specific needs",
     "messagePlaceholder": "Tell us about your branches, team, migration needs, or custom requirements...",
@@ -756,6 +756,7 @@
     "submitting": "Sending...",
     "successTitle": "Quote request sent!",
     "successDesc": "Thank you {{name}}. Our team received your request for {{spa}} and will get back to you shortly.",
+    "alreadyRequested": "Your request has already been submitted with this email or phone number. Our team will reach out to you very shortly!",
     "rateLimitError": "You have already submitted several requests recently. Please wait a few minutes before trying again.",
     "genericError": "Unable to submit your request right now. Please try again.",
     "pageTitle": "Quote Requests",
