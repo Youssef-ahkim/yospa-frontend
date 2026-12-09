@@ -12,7 +12,7 @@ export function LandingPricing() {
       name: t("landing.pricingTier1Name"),
       price: t("landing.pricingTier1Price"),
       isCustom: false,
-      popular: false,
+      popular: true,
       desc: t("landing.pricingTier1Desc"),
       cta: t("landing.pricingTier1Cta"),
       features: [
@@ -28,7 +28,7 @@ export function LandingPricing() {
       name: t("landing.pricingTier2Name"),
       price: t("landing.pricingTier2Price"),
       isCustom: false,
-      popular: true,
+      popular: false,
       desc: t("landing.pricingTier2Desc"),
       cta: t("landing.pricingTier2Cta"),
       features: [
