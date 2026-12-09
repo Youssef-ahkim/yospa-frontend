@@ -53,9 +53,11 @@ const softwareApplicationJsonLd = {
   description:
     "Logiciel tout-en-un de gestion pour spas, hammams, instituts de beauté et centres de bien-être au Maroc : réservations, équipes, clients, stock produits et rapports en MAD.",
   offers: {
-    "@type": "Offer",
-    price: "199",
+    "@type": "AggregateOffer",
+    lowPrice: "199",
+    highPrice: "399",
     priceCurrency: "MAD",
+    offerCount: "3",
     availability: "https://schema.org/InStock",
     url: `${siteUrl}/#pricing`,
   },
